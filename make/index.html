@@ -394,20 +394,20 @@ footer{padding-block:16px 40px;display:flex;justify-content:space-between;gap:16
     <div class="shead">
       <div><h2>Exploded View</h2></div>
       <div style="display:grid;gap:12px">
-        <p>왼쪽은 레퍼런스 플랫폼, 오른쪽은 팀이 직접 만든 모델입니다. 버튼으로 두 모델을 함께 조립 · 분해하고, 드래그로 각각 돌려 봅니다.</p>
+        <p>왼쪽은 AMR(semi final fixed · 3D 프린팅 분할), 오른쪽은 AGV(ver09 · 구배 1° 적용) 모델입니다. 버튼으로 두 모델을 함께 조립 · 분해하고, 드래그로 각각 돌려 봅니다.</p>
         <div class="ctrlbar"><button class="btn" type="button" id="bAsm" aria-pressed="true">Assemble</button><button class="btn" type="button" id="bExp" aria-pressed="false">Explode</button></div>
       </div>
     </div>
     <div class="body cmpv">
       <div class="half">
-        <div class="stage" id="stA"><canvas aria-label="레퍼런스 플랫폼 3D 모델. 드래그로 회전"></canvas><div class="msg mono">모델 불러오는 중</div><div class="tl mono">A · Reference</div><div class="tr mono mute">Drag 회전 · 목록에 올리면 강조</div></div>
-        <div class="meta"><h3>레퍼런스 모델</h3></div>
-        <ol class="plist" id="plA" aria-label="레퍼런스 플랫폼 부품 묶음"></ol>
+        <div class="stage" id="stA"><canvas aria-label="AMR semi final fixed 3D 모델. 드래그로 회전"></canvas><div class="msg mono">모델 불러오는 중</div><div class="tl mono">A · AMR</div><div class="tr mono mute">Drag 회전 · 목록에 올리면 강조</div></div>
+        <div class="meta"><h3>AMR · semi final fixed</h3></div>
+        <ol class="plist" id="plA" aria-label="AMR 부품 묶음"></ol>
       </div>
       <div class="half">
-        <div class="stage" id="stB"><canvas aria-label="팀 제작 모델 ver04 3D 모델. 드래그로 회전"></canvas><div class="msg mono">모델 불러오는 중</div><div class="tl mono">B · Ours</div><div class="tr mono mute">Drag 회전 · 목록에 올리면 강조</div></div>
-        <div class="meta"><h3>model.ver04</h3></div>
-        <ol class="plist" id="plB" aria-label="팀 제작 모델 부품 묶음"></ol>
+        <div class="stage" id="stB"><canvas aria-label="AGV ver09 3D 모델. 드래그로 회전"></canvas><div class="msg mono">모델 불러오는 중</div><div class="tl mono">B · AGV</div><div class="tr mono mute">Drag 회전 · 목록에 올리면 강조</div></div>
+        <div class="meta"><h3>AGV · ver09 구배 1°</h3></div>
+        <ol class="plist" id="plB" aria-label="AGV 부품 묶음"></ol>
       </div>
     </div>
   </section>
@@ -618,27 +618,75 @@ function explodable(v,map,unit,orderOf){
   return {set(t){target=t;if(reduce){T=t;place();}},sphereAt,setNow(t){T=target=t;place();},focus(keys){focus=keys?new Set(keys.map(k=>THREE.PropertyBinding.sanitizeNodeName(k))):null;applyFocus();}};
 }
 
-/* A · reference platform (mm, Y up, +X front) */
-const VA={"base":[0,0,0],"battery":[-80,150,0],"boards":[30,210,0],"caster_FL":[40,-230,40],"caster_FR":[40,-230,-40],"caster_RL":[-40,-230,40],"caster_RR":[-40,-230,-40],"cover":[0,620,0],"drive_L":[0,-230,120],"drive_R":[0,-230,-120],"end_F":[300,40,0],"end_R":[-300,40,0],"lidar":[150,230,0],"lidarmount":[120,90,0],"lift":[0,400,0],"pillar_FL":[110,60,110],"pillar_FR":[110,60,-110],"pillar_RL":[-110,60,110],"pillar_RR":[-110,60,-110],"sensor_FL":[190,0,40],"sensor_FR":[190,0,-40],"sensor_RL":[-190,0,40],"sensor_RR":[-190,0,-40],"side_L":[0,40,330],"side_R":[0,40,-330],"tray":[0,110,0],"wheel_L":[0,-230,280],"wheel_R":[0,-230,-280]};
-const OA={cover:0,lift:1,side:1,end:1,pillar:2,sensor:2,drive:2,wheel:2,caster:2,lidar:3,lidarmount:3,boards:3,battery:3,tray:4,base:0};
-/* B · team model ver04 (mm, Y up, +Z front where the camera sits) */
-const VB={"HC-SR04 Bracket_solid:1":[0,45,115],"Sensor:1":[0,-60,30],"Sensor:2":[-15,-60,30],"Sensor:3":[15,-60,30],"TIRE & WHEEL_MIR:1":[-110,-25,0],"Base_Board_ver04:1":[0,0,0],"커버_3_구배테스트:1":[0,150,0],"Base_Bord(2F)_ver04:1":[0,40,0],"arduino uno:1":[0,105,0],"sensor_shield:1":[0,125,0],"M3-10 SPACER:1":[0,80,0],"M3-10 SPACER:2":[0,80,0],"M3-10 SPACER:3":[0,80,0],"M3-10 SPACER:4":[0,80,0],"L298N_DC MOTOR DRIVE BOARD:1":[0,95,-20],"BATTERY HOLDER:1":[0,70,-80],"배터리브라켓:1":[0,40,-55],"CAM:2":[0,50,85],"캠센서브라켓:1":[0,25,65],"카메라센서커버:1":[0,0,100],"Mini-Breadboard YELLOW:1":[-70,40,0],"SCS215_ACT'R+BRKT 2EA:1":[50,-25,0],"SCS215_ACT'R+BRKT 2EA_MIR:1":[-50,-25,0],"TIRE & WHEEL:1":[110,-25,0],"UNIVERSAL WHEEL:1":[0,-60,-30],"UNIVERSAL WHEEL:2":[0,-60,30]};
-const OB=n=>/커버_3/.test(n)?0:/2F|sensor_shield|arduino|SPACER|L298N/i.test(n)?2:1;
+/* A · AMR semi final fixed (model: m, Z up, +X front, +Y left) — vectors in mm, converted to Y-up world */
+const zUp=([x,y,z])=>[x,z,-y];
+const VAm={
+ "T_TOP_FRONT:1":[35,0,290],"T_TOP_SIDE_L:1":[0,35,290],"T_TOP_REAR:1":[-35,0,290],"T_TOP_SIDE_R:1":[0,-35,290],
+ "L_LID_FRONT_END:1":[50,0,200],"L_LID_FRONT_L:1":[35,35,200],"L_LID_FRONT_R:1":[35,-35,200],"L_LID_MID_L:1":[0,45,200],"L_LID_MID_R:1":[0,-45,200],"L_LID_REAR_END:1":[-50,0,200],"L_LID_REAR_L:1":[-35,35,200],"L_LID_REAR_R:1":[-35,-35,200],
+ "F_FRONT_C_센서패널:1":[120,0,30],"F_FRONT_L:1":[90,90,30],"F_FRONT_R:1":[90,-90,30],"M_MID_L:1":[0,120,30],"M_MID_R:1":[0,-120,30],"R_REAR_C_도킹패널:1":[-120,0,30],"R_REAR_R_CORNER:1":[-90,-90,30],"부품1176":[-90,90,30],
+ "CAMERA ASSEMBLY:1":[110,0,40],"BRK_센서+카메라 일체 (코너고정):1":[80,0,40],"_Sensor+Ultrasónico.b9d2cf5d-398f-48e9-8ae4-90a751db390e(미러):1":[120,10,40],"_Sensor+Ultrasónico.b9d2cf5d-398f-48e9-8ae4-90a751db390e(미러)(미러):1":[120,-10,40],
+ "_Sensor+Ultrasónico.b9d2cf5d-398f-48e9-8ae4-90a751db390e:1":[-120,0,40],"BRK_후방 초음파 (걸쇠식):1":[-90,0,40],
+ "LIDAR X4 PRO:1":[0,0,150],"LIDAR_X4_PRO_fixture_v5:1":[0,0,70],
+ "Raspberry Pi4 Card Assembly:1":[0,0,140],"Raspberry Pi4_Cap:1":[0,0,170],"BackSupporrt(F2)_ver08:1":[0,0,110],"황동브라켓-20mm:1":[0,0,90],"황동브라켓-20mm:2":[0,0,90],"황동브라켓-30mm:1":[0,0,90],"황동브라켓-30mm:2":[0,0,90],
+ "WitMotion_WT61C_TTL_CORRECTED:1":[0,0,70],
+ "BAT_60x75.6x75.2 (참조, 직선):1":[0,170,60],"DRAWER_배터리서랍 트레이 (직선) (구성1):1":[0,130,40],"Push_Latch_ASSY:1":[0,70,25],
+ "M12k 비상정지 (키스위치형):1":[0,-90,20],
+ "SCS215_ACT'R+BRKT 2EA (1) (1):1":[0,60,0],"TIRE & WHEEL (1) (1):1":[0,120,0],"SCS215_ACT'R 단품(미러) (1):1":[0,-60,0],"TIRE & WHEEL(미러) (1):1":[0,-120,0],"모터브라켓_AMR (구성1):1":[0,-40,0],"모터브라켓_AMR_MIR (구성1):1":[0,40,0],
+ "Rear_LH_rev11_R38.25 (1):1":[-25,25,0],"Rear_RH_rev11_R38.25 (1):1":[-25,-25,0],"Mid_LH_rev11_R38.25 (1):1":[0,25,0],"Mid_RH_rev11_R38.25 (1):1":[0,-25,0],"Front_LH_rev11_R38.25 (1):1":[25,25,0],"Front_RH_rev11_R38.25 (1):1":[25,-25,0],
+ "BackSupporrt_ver08:1":[0,0,40],"황동브라켓-10mm:1":[0,0,25],"황동브라켓-10mm:2":[0,0,25],"황동브라켓-10mm:3":[0,0,25],"황동브라켓-10mm:4":[0,0,25],"황동브라켓-10mm:5":[0,0,25]};
+const VA={};for(const k in VAm)VA[k]=zUp(VAm[k]);
+const OA=n=>/T_TOP/.test(n)?0:/L_LID/.test(n)?1:/F_FRONT|M_MID|R_REAR|부품1176|CAMERA|Sensor|BRK_/.test(n)?2:/rev11|SCS215|TIRE|모터브라켓|10mm|BackSupporrt_ver08/.test(n)?4:3;
+/* B · AGV ver09 구배 1° (model: m, Y up, +Z front) */
+const VB={"상부커버_ver05_구배1도:1":[0,180,0],"리프트모터 상부2_구배1도:1":[0,120,0],"02_Rack_CLEAN_EDITABLE:1":[0,100,0],
+ "상판흔들림방지봉:1":[0,70,0],"상판흔들림방지봉:2":[0,70,0],"상판흔들림방지봉:3":[0,70,0],"상판흔들림방지봉:4":[0,70,0],
+ "배터라(파란색12v):1":[0,50,-80],"Emergency_Push_Button_50pct:1":[0,40,-70],
+ "arduino uno:1":[0,75,0],"2F-1:1":[0,48,0],"M3-10 SPACER:8":[0,32,0],"M3-10 SPACER:9":[0,32,0],"M3-10 SPACER:10":[0,32,0],"M3-10 SPACER:11":[0,32,0],"Mini-Breadboard YELLOW:1":[-25,58,0],
+ "Bus Servo Adapter (A):1":[0,45,-30],"SZH-EK334_Supporrt:1":[0,25,-30],"M3-10 SPACER:1":[0,15,-30],"M3-10 SPACER:2":[0,15,-30],"M3-10 SPACER:3":[0,15,-30],"M3-10 SPACER:4":[0,15,-30],"M3-10 SPACER:5":[0,15,-30],"M3-10 SPACER:6":[0,15,-30],"M3-10 SPACER:7":[0,15,-30],
+ "CAM브라켓:1":[0,30,75],"CAM:1":[0,40,95],"CAM브라켓-2:1":[0,30,60],
+ "HC-SR04:1":[30,20,75],"Sensor_Case(기훈ver):1":[30,20,55],"HC-SR04:2":[-30,20,75],"Sensor_Case(기훈ver):2":[-30,20,55],
+ "Sensor:1":[0,-45,10],"Sensor:2":[0,-45,10],"Sensor:3":[0,-45,10],
+ "SCS215_ACT'R+BRKT 2EA:1":[50,0,0],"SCS215_ACT'R+BRKT 2EA:2":[-50,0,0],"AGV_ver02_GD:1":[-30,-15,0],"AGV_ver02_GD_MIR:1":[30,-15,0],
+ "TIRE & WHEEL:1":[100,0,0],"TIRE & WHEEL:2":[-100,0,0],"AGV_Base_Bord_ver08_구배1도-3:1":[0,0,0]};
+const OB=n=>/상부커버/.test(n)?0:/리프트|Rack|흔들림/.test(n)?1:/Base_Bord/.test(n)?4:/SCS215|GD|TIRE|Sensor:/.test(n)?3:2;
 
-const vA=makeViewer(document.getElementById('stA'),{spin:true});
+const vA=makeViewer(document.getElementById('stA'),{spin:true,dir:[1.1,.8,1.25]});
 const vB=makeViewer(document.getElementById('stB'),{spin:true,dir:[1.1,.8,1.3]});
 let exA=null,exB=null;
-loadModel('amr-model.js?v=2','AMR_GLB','amr-model-lite.js?v=2','AMR_GLB_LITE').then(g=>{
-  vA.setModel(g.scene);exA=explodable(vA,VA,1,k=>OA[k]??OA[k.split('_')[0]]??2);vA.fit(exA.sphereAt(1),.8);
+loadModel('amr-final-model.js?v=sff1','AMRF_GLB','amr-final-model-lite.js?v=sff1','AMRF_GLB_LITE').then(g=>{
+  const up=new THREE.Group();up.rotation.x=-Math.PI/2;up.add(g.scene);
+  vA.setModel(up);exA=explodable(vA,VA,.001,OA);vA.fit(exA.sphereAt(1),.8);
 }).catch(vA.fail);
-loadModel('team-model.js?v=ver04b','TEAM_GLB','team-model-lite.js?v=ver04b','TEAM_GLB_LITE').then(g=>{
+loadModel('agv-model.js?v=ver09','AGV_GLB','agv-model-lite.js?v=ver09','AGV_GLB_LITE').then(g=>{
   vB.setModel(g.scene);exB=explodable(vB,VB,.001,OB);vB.fit(exB.sphereAt(1),.8);
 }).catch(vB.fail);
 const bAsm=document.getElementById('bAsm'),bExp=document.getElementById('bExp');
 function setEx(t){exA&&exA.set(t);exB&&exB.set(t);bAsm.setAttribute('aria-pressed',String(t===0));bExp.setAttribute('aria-pressed',String(t===1));}
 bAsm.onclick=()=>setEx(0);bExp.onclick=()=>setEx(1);
-const GA=[['상부 커버',['cover'],27],['중앙 프레임 · Lift부',['lift'],44],['제어 보드',['boards'],7],['전장 트레이',['tray'],5],['LiDAR · 마운트',['lidar','lidarmount'],11],['배터리 박스',['battery'],1],['코너 브라켓 × 4',['pillar_FL','pillar_FR','pillar_RL','pillar_RR'],38],['외장 패널 × 4',['side_L','side_R','end_F','end_R'],77],['코너 센서 × 4',['sensor_FL','sensor_FR','sensor_RL','sensor_RR'],8],['구동 유닛 × 2',['drive_L','drive_R','wheel_L','wheel_R'],89],['캐스터 × 4',['caster_FL','caster_FR','caster_RL','caster_RR'],44],['베이스 플레이트',['base'],59]];
-const GB=[['커버',['커버_3_구배테스트:1']],['2층 보드',['Base_Bord(2F)_ver04:1']],['베이스 보드',['Base_Board_ver04:1']],['Arduino UNO · 센서 실드',['arduino uno:1','sensor_shield:1','M3-10 SPACER:1','M3-10 SPACER:2','M3-10 SPACER:3','M3-10 SPACER:4']],['L298N 모터 드라이버',['L298N_DC MOTOR DRIVE BOARD:1']],['배터리 홀더 · 브라켓',['BATTERY HOLDER:1','배터리브라켓:1']],['SCS215 서보 × 2',["SCS215_ACT'R+BRKT 2EA:1","SCS215_ACT'R+BRKT 2EA_MIR:1"]],['바퀴 × 2 · 캐스터 × 2',['TIRE & WHEEL:1','TIRE & WHEEL_MIR:1','UNIVERSAL WHEEL:1','UNIVERSAL WHEEL:2']],['ESP32-CAM · 브라켓 · 커버',['CAM:2','캠센서브라켓:1','카메라센서커버:1']],['HC-SR04 초음파 · 브라켓',['HC-SR04 Bracket_solid:1']],['IR 센서 × 3',['Sensor:1','Sensor:2','Sensor:3']],['미니 브레드보드',['Mini-Breadboard YELLOW:1']]];
+const GA=[['상판 · 리프트 플레이트',['T_TOP_FRONT:1','T_TOP_SIDE_L:1','T_TOP_REAR:1','T_TOP_SIDE_R:1']],
+ ['뚜껑',['L_LID_FRONT_END:1','L_LID_FRONT_L:1','L_LID_FRONT_R:1','L_LID_MID_L:1','L_LID_MID_R:1','L_LID_REAR_END:1','L_LID_REAR_L:1','L_LID_REAR_R:1']],
+ ['모듈통 (하부 쉘)',['F_FRONT_C_센서패널:1','F_FRONT_L:1','F_FRONT_R:1','M_MID_L:1','M_MID_R:1','R_REAR_C_도킹패널:1','R_REAR_R_CORNER:1','부품1176'],7],
+ ['전방 센서 · 카메라 브라켓',['CAMERA ASSEMBLY:1','BRK_센서+카메라 일체 (코너고정):1','_Sensor+Ultrasónico.b9d2cf5d-398f-48e9-8ae4-90a751db390e(미러):1','_Sensor+Ultrasónico.b9d2cf5d-398f-48e9-8ae4-90a751db390e(미러)(미러):1']],
+ ['후방 초음파 · 걸쇠 브라켓',['_Sensor+Ultrasónico.b9d2cf5d-398f-48e9-8ae4-90a751db390e:1','BRK_후방 초음파 (걸쇠식):1']],
+ ['LiDAR X4 Pro · fixture',['LIDAR X4 PRO:1','LIDAR_X4_PRO_fixture_v5:1']],
+ ['Raspberry Pi 4 · 케이스 · 받침',['Raspberry Pi4 Card Assembly:1','Raspberry Pi4_Cap:1','BackSupporrt(F2)_ver08:1','황동브라켓-20mm:1','황동브라켓-20mm:2','황동브라켓-30mm:1','황동브라켓-30mm:2'],3],
+ ['IMU WT61C',['WitMotion_WT61C_TTL_CORRECTED:1']],
+ ['배터리 · 서랍 트레이 · 푸시래치',['BAT_60x75.6x75.2 (참조, 직선):1','DRAWER_배터리서랍 트레이 (직선) (구성1):1','Push_Latch_ASSY:1']],
+ ['비상정지 (키스위치)',['M12k 비상정지 (키스위치형):1']],
+ ['구동부 · 서보 · 휠 · 모터 브라켓',["SCS215_ACT'R+BRKT 2EA (1) (1):1","SCS215_ACT'R 단품(미러) (1):1",'TIRE & WHEEL (1) (1):1','TIRE & WHEEL(미러) (1):1','모터브라켓_AMR (구성1):1','모터브라켓_AMR_MIR (구성1):1']],
+ ['베이스 rev11',['Rear_LH_rev11_R38.25 (1):1','Rear_RH_rev11_R38.25 (1):1','Mid_LH_rev11_R38.25 (1):1','Mid_RH_rev11_R38.25 (1):1','Front_LH_rev11_R38.25 (1):1','Front_RH_rev11_R38.25 (1):1','BackSupporrt_ver08:1','황동브라켓-10mm:1','황동브라켓-10mm:2','황동브라켓-10mm:3','황동브라켓-10mm:4','황동브라켓-10mm:5'],6]];
+const GB=[['상부 커버 ver05 · 구배 1°',['상부커버_ver05_구배1도:1']],
+ ['리프트 · 랙 · 모터 상부',['리프트모터 상부2_구배1도:1','02_Rack_CLEAN_EDITABLE:1']],
+ ['상판 흔들림 방지봉',['상판흔들림방지봉:1','상판흔들림방지봉:2','상판흔들림방지봉:3','상판흔들림방지봉:4']],
+ ['Arduino UNO · 2층 보드 · 브레드보드',['arduino uno:1','2F-1:1','M3-10 SPACER:8','M3-10 SPACER:9','M3-10 SPACER:10','M3-10 SPACER:11','Mini-Breadboard YELLOW:1'],3],
+ ['Bus Servo Adapter · 서포트',['Bus Servo Adapter (A):1','SZH-EK334_Supporrt:1','M3-10 SPACER:1','M3-10 SPACER:2','M3-10 SPACER:3','M3-10 SPACER:4','M3-10 SPACER:5','M3-10 SPACER:6','M3-10 SPACER:7'],2],
+ ['배터리 12V',['배터라(파란색12v):1']],
+ ['비상정지 버튼',['Emergency_Push_Button_50pct:1']],
+ ['카메라 · 브라켓',['CAM:1','CAM브라켓:1','CAM브라켓-2:1']],
+ ['HC-SR04 초음파 · 케이스',['HC-SR04:1','HC-SR04:2','Sensor_Case(기훈ver):1','Sensor_Case(기훈ver):2']],
+ ['IR 센서',['Sensor:1','Sensor:2','Sensor:3']],
+ ['SCS215 서보 · GD 모터 브라켓',["SCS215_ACT'R+BRKT 2EA:1","SCS215_ACT'R+BRKT 2EA:2",'AGV_ver02_GD:1','AGV_ver02_GD_MIR:1']],
+ ['바퀴',['TIRE & WHEEL:1','TIRE & WHEEL:2']],
+ ['베이스 보드 ver08 · 구배 1°',['AGV_Base_Bord_ver08_구배1도-3:1']]];
 function buildList(ol,groups,getEx,unit){let active=null,hover=null;const apply=()=>{const ex=getEx();if(!ex)return;const g=groups[hover??active];ex.focus(g?g[1]:null);};
   groups.forEach((g,i)=>{const li=document.createElement('li'),b=document.createElement('button');b.type='button';b.setAttribute('aria-pressed','false');
     b.innerHTML=`<span class="mono mute">${String(i+1).padStart(2,'0')}</span><span>${g[0]}</span><span class="mono mute">${g[2]??g[1].length}${unit}</span>`;
@@ -647,7 +695,7 @@ function buildList(ol,groups,getEx,unit){let active=null,hover=null;const apply=
     li.appendChild(b);ol.appendChild(li);});}
 buildList(document.getElementById('plA'),GA,()=>exA,'');
 buildList(document.getElementById('plB'),GB,()=>exB,'');
-for(let i=GB.length;i<GA.length;i++){const li=document.createElement('li');li.className='pad';li.setAttribute('aria-hidden','true');li.innerHTML='<span>&nbsp;</span>';document.getElementById('plB').appendChild(li);}
+[['plA',GA,GB],['plB',GB,GA]].forEach(([id,a,b])=>{for(let i=a.length;i<b.length;i++){const li=document.createElement('li');li.className='pad';li.setAttribute('aria-hidden','true');li.innerHTML='<span>&nbsp;</span>';document.getElementById(id).appendChild(li);}});
 
 /* lift (rack moves on Y, pinion turns on Z) and brackets */
 const vL=makeViewer(document.getElementById('stL'),{dir:[1,.55,1.6],edge:.7});
