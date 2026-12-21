@@ -1,0 +1,719 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AMR AGV — Team 3 Final</title>
+<meta name="claude:search" content="두 대의 물류 로봇 AMR과 AGV를 소개하는 최종 발표용 한 페이지 웹사이트. 검은 배경 위에서 두 로봇이 주행하는 3D 장면, 분해·조립과 리프트 동작, 스펙시트, 간트 차트, 설계 개선 이미지, 도면, 하드웨어 구성도를 화면 단위로 넘겨 본다. 피그마 와이어프레임을 그대로 옮긴 발표 페이지.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5.1.0/600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/noto-sans-kr@5.1.0/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/noto-sans-kr@5.1.0/500.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/noto-sans-kr@5.1.0/700.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/geist-mono@5.1.0/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/geist-mono@5.1.0/500.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<style>
+/* 모든 좌표는 피그마 1920×1080 프레임 기준 (1rem = 16px @1920) */
+html{font-size:max(9px,calc(100vw / 120));scroll-snap-type:y mandatory;background:#0a0a0a}
+body{margin:0;background:#0a0a0a;color:#f5f5f5;-webkit-font-smoothing:antialiased}
+*{box-sizing:border-box}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:left}
+.fi6{font-family:"Inter","Noto Sans KR",sans-serif;font-weight:600}
+.fn4{font-family:"Noto Sans KR",sans-serif;font-weight:400}.fn5{font-family:"Noto Sans KR",sans-serif;font-weight:500}.fn7{font-family:"Noto Sans KR",sans-serif;font-weight:700}
+.fg4{font-family:"Geist Mono",monospace;font-weight:400}.fg5{font-family:"Geist Mono",monospace;font-weight:500}
+.sl{position:relative;height:67.5rem;overflow:hidden;scroll-snap-align:start}
+.fr{position:absolute;inset:0}
+.fr>*,.ov>*,.pane>*{position:absolute}
+.t{margin:0;overflow:visible;pointer-events:none}
+a.t,button.t{pointer-events:auto}
+.link{text-decoration:none}.link:hover{text-decoration:underline}
+.r,.el,.ms,.ar{pointer-events:none}
+.ms i{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(45deg)}
+.ph{display:flex;align-items:center;justify-content:center;text-align:center;border:1px dashed #3a3a3a;background:#121212;color:#808080;font:500 1rem/1.5 "Noto Sans KR",sans-serif;padding:1rem}
+.img{overflow:hidden;display:block}.img img{display:block;width:100%;height:100%}
+.cover img{object-fit:cover}.contain img{object-fit:contain}.white{background:#fff}
+.stage canvas{display:block;width:100%!important;height:100%!important;outline:none}
+.loading{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:400 1rem "Geist Mono",monospace;color:#808080;pointer-events:none;transition:opacity .4s}
+.ready .loading{opacity:0}
+.tg{display:flex;border:1px solid #f5f5f5;border-radius:1.25rem;overflow:hidden;z-index:3}
+.sg{height:100%;display:flex;align-items:center;justify-content:center;font:500 1rem/1 "Noto Sans KR",sans-serif;color:#f5f5f5;transition:background .2s,color .2s}
+.sg.on{background:#f5f5f5;color:#0a0a0a}
+/* nav */
+#nav{position:fixed;left:0;top:0;width:120rem;height:5rem;z-index:50}
+#nav>*{position:absolute}
+#nav .brand{left:3.75rem;top:1.875rem;font:500 1rem/1.3125rem "Geist Mono",monospace}
+#nav [data-go]{top:1.75rem;font:500 1rem/1.1875rem "Noto Sans KR",sans-serif;color:#808080;transition:color .2s}
+#nav [data-go].on,#nav [data-go]:hover{color:#f5f5f5}
+#nav #present{left:109.25rem;top:1.25rem;width:7rem;height:2.5rem;border:1px solid #f5f5f5;border-radius:1.25rem;text-align:center;font:500 1rem/2.375rem "Noto Sans KR",sans-serif}
+#nav #present:hover{background:#f5f5f5;color:#0a0a0a}
+#nav .rule{left:3.75rem;top:4.9375rem;width:112.5rem;height:1px;background:#383838}
+/* two robots */
+#robots .halves{display:flex;gap:2px}
+#robots .half{position:relative;flex:959 1 0;min-width:0;overflow:hidden;transition:flex-grow .7s cubic-bezier(.2,.7,.2,1)}
+#robots[data-hover=amr] .half.amr,#robots[data-hover=agv] .half.agv{flex-grow:1340}
+#robots[data-hover=amr] .half.agv,#robots[data-hover=agv] .half.amr{flex-grow:578}
+#robots .half .stage{position:absolute;inset:0}
+#robots .dim{position:absolute;inset:0;background:#0a0a0a;opacity:.62;transition:opacity .6s;pointer-events:none}
+#robots .half:hover .dim{opacity:0}
+#robots .info{position:absolute;inset:0;pointer-events:none}
+#robots .info>*{position:absolute;left:3.75rem;transition:top .6s cubic-bezier(.2,.7,.2,1),opacity .3s}
+#robots .kick{top:39.375rem;font-size:1rem;line-height:1.3125rem;color:#808080;white-space:nowrap}
+#robots .nm{top:41rem;font-size:3rem;line-height:3.625rem;color:#f5f5f5;white-space:nowrap}
+#robots .ko{top:45.375rem;font-size:1.25rem;line-height:1.5rem;color:#bdbdbd;white-space:nowrap}
+#robots .more{top:39.5625rem;opacity:0}
+#robots .desc{position:absolute;left:0;top:0;font-size:1.25rem;line-height:2rem;color:#bdbdbd;white-space:nowrap}
+#robots .facts{position:absolute;left:0;top:3.875rem;display:flex}
+#robots .fact{width:17.5rem}
+#robots .fact b{display:block;font:700 1rem/1.1875rem "Noto Sans KR",sans-serif;color:#f5f5f5}
+#robots .fact span{display:block;margin-top:.4375rem;font:400 1.5rem/1.8125rem "Noto Sans KR",sans-serif;color:#bdbdbd;white-space:nowrap}
+#robots .half:hover .kick{top:33.5625rem}#robots .half:hover .nm{top:35.1875rem}
+#robots .half:hover .ko{opacity:0}#robots .half:hover .more{opacity:1;transition-delay:.25s}
+#robots[data-hover=amr] .half.agv .kick,#robots[data-hover=amr] .half.agv .ko,#robots[data-hover=agv] .half.amr .kick,#robots[data-hover=agv] .half.amr .ko{opacity:0}
+#robots[data-hover=amr] .half.agv .nm,#robots[data-hover=agv] .half.amr .nm{color:#808080}
+#robots .open{position:absolute;left:65rem;top:44.5625rem;width:10.0625rem;height:2.3125rem;border-radius:1.25rem;background:#f5f5f5;color:#0a0a0a;font-size:1rem;line-height:2.3125rem;text-align:center;opacity:0;pointer-events:none;transition:opacity .3s;white-space:pre}
+#robots .half:hover .open{opacity:1;pointer-events:auto}
+#robots .ov{position:absolute;inset:5rem 0 0 0;top:0;background:#0a0a0a;display:none;z-index:10}
+#robots[data-spec=amr] .ov[data-k=amr],#robots[data-spec=agv] .ov[data-k=agv]{display:block}
+.hit{background:transparent;z-index:2}
+/* molding */
+#molding .mtab{color:#808080;white-space:nowrap;transition:color .2s}
+#molding .mtab.on,#molding .mtab:hover{color:#f5f5f5}
+#molding .mbar{background:#f5f5f5;transition:left .35s,width .35s}
+#molding .pane{position:absolute;inset:0;opacity:0;pointer-events:none;transition:opacity .4s}
+#molding .pane.on{opacity:1;pointer-events:auto}
+/* assembly */
+#assembly .step{color:#808080;white-space:nowrap;transition:color .2s}
+#assembly .step.on{color:#f5f5f5;font-weight:700}
+#assembly .stepbar{background:#f5f5f5;transition:top .35s}
+/* final */
+#final .phase{color:#808080;transition:color .3s}
+#final .phase.on{color:#f5f5f5;font-weight:500}
+#final .prog{background:#f5f5f5;width:0}
+/* drawings */
+.dw{cursor:zoom-in}
+.lb{position:fixed;inset:0;z-index:100;background:#0a0a0af2;display:none;align-items:center;justify-content:center}
+.lb.on{display:flex}
+.lb img{max-width:92vw;max-height:86vh;background:#fff}
+.lb button{position:absolute;font:600 2rem "Inter",sans-serif;padding:1rem 1.5rem;color:#f5f5f5}
+.lb .x{top:1.5rem;right:2rem}.lb .p{left:1.5rem;top:50%}.lb .n{right:1.5rem;top:50%}
+.lb .t{position:absolute;bottom:2rem;left:0;right:0;text-align:center;font:400 1rem "Geist Mono",monospace;color:#bdbdbd}
+/* hw */
+#hw .dgw svg{position:absolute;inset:0;width:100%;height:100%;display:none}
+#hw .dgw svg.on{display:block}
+#hw svg .bx rect{fill:#0f0f0f;stroke:#f5f5f5;stroke-width:1.2}
+#hw svg .bx.amr rect{stroke:#5c85ff}#hw svg .bx.agv rect{stroke:#ff6b29}
+#hw svg .bx .t{fill:#f5f5f5;font:700 18px "Noto Sans KR",sans-serif}
+#hw svg .bx .s{fill:#808080;font:400 15.5px "Noto Sans KR",sans-serif}
+#hw svg path{fill:none;stroke:#bdbdbd;stroke-width:1.2}
+#hw svg path.p{stroke:#f5f5f5;stroke-width:3}
+#hw svg path.w{stroke-dasharray:6 5}
+#hw svg path.gap{stroke:#0a0a0a;stroke-width:7}
+#hw svg .lbl{fill:#808080;font:400 15px "Geist Mono",monospace}
+#hw .part{transition:opacity .3s}
+#hw .part.off{opacity:.22}
+#hw .part i{position:absolute;left:0;top:0;width:3px;height:100%}
+#hw .part b{position:absolute;left:1rem;top:.3125rem;font-size:1rem;line-height:1.1875rem;color:#f5f5f5;white-space:nowrap}
+#hw .part span{position:absolute;left:1rem;top:1.9375rem;font-size:1rem;line-height:1.5rem;color:#bdbdbd;white-space:nowrap}
+/* background pins */
+.bgimg{position:absolute}.bgimg .spot{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .35s;background:radial-gradient(circle at var(--x,50%) var(--y,50%),rgba(10,10,10,0) 0,rgba(10,10,10,0) 9rem,rgba(10,10,10,.68) 15rem)}
+#background.hov .bgimg .spot{opacity:1}
+.pin{position:absolute;border-radius:50%;background:#f5f5f5;color:#0a0a0a;z-index:3;transition:transform .2s}
+.pin .pl{display:block;font-size:1.5rem;line-height:2.5rem;text-align:center}
+.pin:hover,.pin:focus-visible{transform:scale(1.12)}
+.pin .tip{position:absolute;left:3.25rem;top:-.25rem;width:18.5rem;padding:1rem 1.25rem;background:rgba(10,10,10,.92);border:1px solid #383838;text-align:left;opacity:0;pointer-events:none;transform:translateY(.25rem);transition:opacity .25s,transform .25s}
+.pin.l .tip{left:auto;right:3.25rem}
+.pin .tip b{display:block;font-size:1rem;line-height:1.5rem;color:#f5f5f5}
+.pin .tip span{display:block;margin-top:.375rem;font-size:1rem;line-height:1.5rem;color:#bdbdbd}
+.pin:hover .tip,.pin:focus-visible .tip{opacity:1;transform:none}
+/* molding tabs stay above panes */
+#molding .mtab,#molding .mbar{z-index:4}
+/* assembly part slots */
+.asmp{cursor:pointer;transition:border-color .2s,color .2s,background .2s;font-size:1.25rem}
+.asmp:hover{border-color:#808080;color:#bdbdbd}
+.asmp.on{border:1px solid #f5f5f5;color:#f5f5f5;background:#1a1a1a}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<nav id="nav" aria-label="챕터">
+  <div class="brand">AMR AGV</div>
+  <button type="button" data-go="cover" data-ch="intro" style="left:47.5rem">Intro</button>
+  <button type="button" data-go="team" data-ch="team" style="left:52.875rem">Team</button>
+  <button type="button" data-go="requirements" data-ch="design" style="left:58.5rem">Design</button>
+  <button type="button" data-go="final" data-ch="final" style="left:64.75rem">Final</button>
+  <button type="button" data-go="hw" data-ch="control" style="left:70.125rem">Control</button>
+  <button type="button" data-go="qa" data-ch="qa" style="left:76.75rem">Q&amp;A</button>
+  <button type="button" id="present">Present</button>
+  <div class="rule"></div>
+</nav>
+<main>
+<section id="cover" class="sl " data-ch="intro" aria-label="Cover"><div class="fr">
+<div class="stage" data-viewer="coverDrive" style="left:0rem;top:0rem;width:120rem;height:67.5000rem"><div class="loading">loading 3D…</div></div>
+<div class="r" style="left:0rem;top:38.7500rem;width:120rem;height:28.7500rem;background:rgba(10,10,10,0.70)"></div>
+<div class="t fi6 " style="left:3.7500rem;top:43.7500rem;width:47.1250rem;height:12.1250rem;font-size:10rem;line-height:12.1250rem;white-space:nowrap;text-align:left;color:#f5f5f5">AMR AGV</div>
+<div class="t fn5 " style="left:3.7500rem;top:56.2500rem;width:41.8750rem;height:2.3750rem;font-size:2rem;line-height:2.3750rem;white-space:nowrap;text-align:left;color:#bdbdbd">공장에서 정의한 미션을, 실제로 움직이는 로봇으로</div>
+<div class="t fg4 " style="left:3.7500rem;top:61.5000rem;width:69.3750rem;height:1.3125rem;font-size:1rem;line-height:1.3125rem;white-space:nowrap;text-align:left;color:#808080">TEAM 3  ·  AMR AGV PROJECT  ·  GYUMIN LEE  ·  HEEWON KIM  ·  CHANHEE JO  ·  JUCHAN YOO  ·  KIHUN LEE  ·  2026.12.22</div>
+<div class="t fg4 " style="left:111.4375rem;top:61.5000rem;width:5.1875rem;height:1.3125rem;font-size:1rem;line-height:1.3125rem;white-space:nowrap;text-align:left;color:#f5f5f5">Scroll ↓</div>
+</div></section>
+<section id="background" class="sl " data-ch="intro" aria-label="Background"><div class="fr">
+<div class="t fi6 " style="left:3.7500rem;top:7.5000rem;width:23.6250rem;height:4.8125rem;font-size:4rem;line-height:4.8125rem;white-space:nowrap;text-align:left;color:#f5f5f5">Background</div>
+<div class="r" style="left:3.7500rem;top:51.4375rem;width:11.2500rem;height:0.0625rem;background:#383838"></div>
+<div class="t fi6 " style="left:3.7500rem;top:52.4375rem;width:10.1250rem;height:3.6250rem;font-size:3rem;line-height:3.6250rem;white-space:nowrap;text-align:left;color:#f5f5f5">18 → 4</div>
+<div class="t fn4 " style="left:3.7500rem;top:56.9375rem;width:11.6250rem;height:1.1875rem;font-size:1rem;line-height:1.1875rem;white-space:nowrap;text-align:left;color:#808080">운반 인원 (명)</div>
+<div class="r" style="left:16.5000rem;top:51.4375rem;width:11.2500rem;height:0.0625rem;background:#383838"></div>
+<div class="t fi6 " style="left:16.5000rem;top:52.4375rem;width:10.5000rem;height:3.6250rem;font-size:3rem;line-height:3.6250rem;white-space:nowrap;text-align:left;color:#f5f5f5">8 → 24</div>
+<div class="t fn4 " style="left:16.5000rem;top:56.9375rem;width:11.6250rem;height:1.1875rem;font-size:1rem;line-height:1.1875rem;white-space:nowrap;text-align:left;color:#808080">운영 시간 (h)</div>
+<div class="r" style="left:29.2500rem;top:51.4375rem;width:11.2500rem;height:0.0625rem;background:#383838"></div>
+<div class="t fi6 " style="left:29.2500rem;top:52.4375rem;width:7rem;height:3.6250rem;font-size:3rem;line-height:3.6250rem;white-space:nowrap;text-align:left;color:#f5f5f5">45.5</div>
+<div class="t fn4 " style="left:29.2500rem;top:56.9375rem;width:11.6250rem;height:1.1875rem;font-size:1rem;line-height:1.1875rem;white-space:nowrap;text-align:left;color:#808080">물류 수요 (미션/h)</div>
+<div class="img cover bgimg" style="left:51.2500rem;top:7.5000rem;width:65rem;height:50.6250rem"><img src="img/factory_3d.webp" alt="디지털 팩토리 3D 뷰"><div class="spot"></div></div>
+<button type="button" class="pin" style="left:68.1250rem;top:26.2500rem;width:2.5000rem;height:2.5000rem" aria-label="창고 → 생산 · AMR"><span class="pl fi6">+</span><span class="tip"><b class="fn7">창고 → 생산 · AMR</b><span class="fn4">키팅한 부품을 ST1–ST4 라인에 서열 순서대로 공급합니다.</span></span></button>
+
+<button type="button" class="pin" style="left:88.1875rem;top:37.5000rem;width:2.5000rem;height:2.5000rem" aria-label="입고 → 창고 · AMR"><span class="pl fi6">+</span><span class="tip"><b class="fn7">입고 → 창고 · AMR</b><span class="fn4">트럭 Dock에서 받은 부품을 창고 Rack으로 옮깁니다.</span></span></button>
+
+<button type="button" class="pin l" style="left:105.6250rem;top:20.6250rem;width:2.5000rem;height:2.5000rem" aria-label="완성품 → 출하 · AGV"><span class="pl fi6">+</span><span class="tip"><b class="fn7">완성품 → 출하 · AGV</b><span class="fn4">라인오프한 완성차를 검사를 거쳐 출하장으로 나릅니다.</span></span></button>
+
+<a class="t fn5 link" href="https://escapeopal-droid.github.io/amr-agv/final/" target="_blank" rel="noopener" style="left:51.2500rem;top:59.7500rem;width:9.8750rem;height:1.1875rem;font-size:1rem;line-height:1.1875rem;white-space:nowrap;color:#f5f5f5">공정 설계 전체 보기  ↗</a>
+</div></section>
+<section id="robots" class="sl " data-ch="intro" aria-label="Two Robots"><div class="fr">
+<div class="t fi6 " style="left:3.7500rem;top:7.5000rem;width:37.4375rem;height:4.8125rem;font-size:4rem;line-height:4.8125rem;white-space:nowrap;text-align:left;color:#f5f5f5">Two Robots</div>
+<div class="halves" style="left:0rem;top:15.6250rem;width:120rem;height:51.8750rem">
+<div class="half amr" data-k="amr">
+  <div class="stage" data-viewer="robotAMR"><div class="loading">loading 3D…</div></div>
+  <div class="dim"></div>
+  <div class="info"><div class="kick fg4">AUTONOMOUS MOBILE ROBOT</div><div class="nm fi6">AMR</div><div class="ko fn4">알아서 길을 찾는 로봇</div>
+    <div class="more"><div class="desc fn4">LiDAR로 지도를 만들고 스스로 경로를 찾습니다. 창고에서 생산 라인으로 부품을 나릅니다.</div><div class="facts"><div class="fact"><b>주행</b><span>LiDAR 지도 · 경로 계획</span></div><div class="fact"><b>판단</b><span>SBC + MCU</span></div><div class="fact"><b>구간</b><span>창고 → 생산</span></div></div></div></div>
+  <button type="button" class="open fn5" data-open="amr">상세 스펙 보기  →</button>
+</div>
+<div class="half agv" data-k="agv">
+  <div class="stage" data-viewer="robotAGV"><div class="loading">loading 3D…</div></div>
+  <div class="dim"></div>
+  <div class="info"><div class="kick fg4">AUTOMATED GUIDED VEHICLE</div><div class="nm fi6">AGV</div><div class="ko fn4">정해진 길을 지키는 로봇</div>
+    <div class="more"><div class="desc fn4">바닥 라인을 IR 센서로 따라갑니다. 정해진 길을 반복하며 완성품을 출하장으로 나릅니다.</div><div class="facts"><div class="fact"><b>주행</b><span>IR 라인 추종</span></div><div class="fact"><b>판단</b><span>Arduino Uno</span></div><div class="fact"><b>구간</b><span>완성품 → 출하</span></div></div></div></div>
+  <button type="button" class="open fn5" data-open="agv">상세 스펙 보기  →</button>
+</div>
+</div>
+<div class="ov" data-k="amr"><div class="t fi6 " style="left:3.7500rem;top:7.5000rem;width:28rem;height:4.8125rem;font-size:4rem;line-height:4.8125rem;white-space:nowrap;text-align:left;color:#f5f5f5">Specifications</div>
+<div class="t fi6 " style="left:114.5000rem;top:10rem;width:2.1250rem;height:2.4375rem;font-size:2rem;line-height:2.4375rem;white-space:nowrap;text-align:left;color:#f5f5f5">✕</div>
+<div class="t fn5 " style="left:3.7500rem;top:15.6250rem;width:3.5625rem;height:1.8125rem;font-size:1.5000rem;line-height:1.8125rem;white-space:nowrap;text-align:left;color:#f5f5f5">AMR</div>
+<div class="r" style="left:3.7500rem;top:18rem;width:3.1875rem;height:0.1250rem;background:#f5f5f5"></div>
+<div class="t fn5 " style="left:9.9375rem;top:15.6250rem;width:3.2500rem;height:1.8125rem;font-size:1.5000rem;line-height:1.8125rem;white-space:nowrap;text-align:left;color:#808080">AGV</div>
+<div class="t fn7 " style="left:3.7500rem;top:23.7500rem;width:7.3125rem;height:1.1875rem;font-size:1rem;line-height:1.1875rem;white-space:nowrap;text-align:left;color:#f5f5f5">DIMENSIONS</div>
+<div class="r" style="left:3.7500rem;top:25.7500rem;width:18.7500rem;height:0.0625rem;background:#f5f5f5"></div>
+<div class="t fn7 " style="left:3.7500rem;top:27.7500rem;width:2.2500rem;height:1.1875rem;font-size:1rem;line-height:1.1875rem;white-space:nowrap;text-align:left;color:#f5f5f5">길이</div>
+<div class="t fn4 " style="left:3.7500rem;top:29.5000rem;width:19.1250rem;height:1.8125rem;font-size:1.5000rem;line-height:1.8125rem;white-space:nowrap;text-align:left;color:#bdbdbd">약 433 mm</div>
+<div class="t fn7 " style="left:3.7500rem;top:34.2500rem;width:1.3125rem;height:1.1875rem;font-size:1rem;line-height:1.1875rem;white-space:nowrap;text-align:left;color:#f5f5f5">폭</div>
+<div class="t fn4 " style="left:3.7500rem;top:36rem;width:19.1250rem;height:1.8125rem;font-size:1.5000rem;line-height:1.8125rem;white-space:nowrap;text-align:left;color:#bdbdbd">약 299 mm</div>
+<div class="t fn7 " style="left:3.7500rem;top:40.7500rem;width:2.2500rem;height:1.1875rem;font-size:1rem;line-height:1.1875rem;white-space:nowrap;text-align:left;color:#f5f5f5">높이</div>
+<div class="t fn4 " style="left:3.7500rem;top:42.5000rem;width:19.1250rem;height:1.8125rem;font-size:1.5000rem;line-height:1.8125rem;white-space:nowrap;text-align:left;color:#bdbdbd">약 135 mm</div>
+<div class="t fn7 " style="left:3.7500rem;top:47.2500rem;width:2.2500rem;height:1.1875rem;font-size:1rem;line-height:1.1875rem;white-space:nowrap;text-align:left;color:#f5f5f5">무게</div>
+<div class="t fn4 " style="left:3.7500rem;top:49rem;width:19.1250rem;height:1.8125rem;font-size:1.5000rem;line-height:1.8125rem;white-space:nowrap;text-align:left;color:#bdbdbd">— kg</div>
+<div class="t fn7 " style="left:24.3750rem;top:23.7500rem;width:7.6875rem;height:1.1875rem;font-size:1rem;line-height:1.1875rem;white-space:nowrap;text-align:left;color:#f5f5f5">LOCOMOTION</div>
+<div class="r" style="left:24.3750rem;top:25.7500rem;width:18.7500rem;height:0.0625rem;background:#f5f5f5"></div>
+<div class="t fn7 " style="left:24.3750rem;top:27.7500rem;width:2.2500rem;height:1.1875rem;font-size:1rem;line-height:1.1875rem;white-space:nowrap;text-align:left;color:#f5f5f5">구동</div>
+<div class="t fn4 " style="left:24.3750rem;top:29.5000rem;width:19.1250rem;height:1.8125rem;font-size:1.5000rem;line-height:1.8125rem;white-space:nowrap;text-align:left;color:#bdbdbd">차동 2륜 · SCS215 × 2</div>
+<div class="t fn7 " style="left:24.3750rem;top:34.2500rem;width:4.3125rem;height:1.1875rem;font-size:1rem;line-height:1.1875rem;white-space:nowrap;text-align:left;color:#f5f5f5">최고 속도</div>
+<div class="t fn4 " style="left:24.3750rem;top:36rem;width:19.1250rem;height:1.8125rem;font-size:1.5000rem;line-height:1.8125rem;white-space:nowrap;text-align:left;color:#bdbdbd">— m/s</div>
+<div class="t fn7 " style="left:24.3750rem;top:40.7500rem;width:4.3125rem;height:1.1875rem;font-size:1rem;line-height:1.1875rem;white-space:nowrap;text-align:left;color:#f5f5f5">최대 하중</div>
+<div class="t fn4 " style="left:24.3750rem;top:42.5000rem;width:19.1250rem;height:1.8125rem;font-size:1.5000rem;line-height:1.8125rem;white-space:nowrap;text-align:left;color:#bdbdbd">— kg</div>
+<div class="t fn7 " style="left:24.3750rem;top:47.2500rem;width:4.3125rem;height:1.1875rem;font-size:1rem;line-height:1.1875rem;white-space:nowrap;text-align:left;color:#f5f5f5">회전 반경</div>
+<div class="t fn4 " style="left:24.3750rem;top:49rem;width:19.1250rem;height:1.8125rem;font-size:1.5000rem;line-height:1.8125rem;white-space:nowrap;text-align:left;color:#bdbdbd">— mm</div>
+<div class="t fn7 " style="left:45rem;top:23.7500rem;width:5.1875rem;height:1.1875rem;font-size:1rem;line-height:1.1875rem;white-space:nowrap;text-align:left;color:#f5f5f5">SENSING</div>
+<div class="r" style="left:45rem;top:25.7500rem;width:18.7500rem;height:0.0625rem;background:#f5f5f5"></div>
+<div class="t fn7 " style="left:45rem;top:27.7500rem;width:2.2500rem;height:1.1875rem;font-size:1rem;line-height:1.1875rem;white-space:nowrap;text-align:left;color:#f5f5f5">주행</div>
+<div class="t fn4 " style="left:45rem;top:29.5000rem;width:19.1250rem;height:1.8125rem;font-size:1.5000rem;line-height:1.8125rem;white-space:nowrap;text-align:left;color:#bdbdbd">2D LiDAR · X4 PRO</div>
+<div class="t fn7 " style="left:45rem;top:34.2500rem;width:3.1875rem;height:1.1875rem;font-size:1rem;line-height:1.1875rem;white-space:nowrap;text-align:left;color:#f5f5f5">카메라</div>
+<div class="t fn4 " style="left:45rem;top:36rem;width:19.1250rem;height:1.8125rem;font-size:1.5000rem;line-height:1.8125rem;white-space:nowrap;text-align:left;color:#bdbdbd">Logitech C615</div>
+<div class="t fn7 " style="left:45rem;top:40.7500rem;width:3.1875rem;height:1.1875rem;font-size:1rem;line-height:1.1875rem;white-space:nowrap;text-align:left;color:#f5f5f5">장애물</div>
+<div class="t fn4 " style="left:45rem;top:42.5000rem;width:19.1250rem;height:1.8125rem;font-size:1.5000rem;line-height:1.8125rem;white-space:nowrap;text-align:left;color:#bdbdbd">초음파 HC-SR04 × 3</div>
+<div class="t fn7 " style="left:45rem;top:47.2500rem;width:4.0625rem;height:1.1875rem;font-size:1rem;line-height:1.1875rem;white-space:nowrap;text-align:left;color:#f5f5f5">비상정지</div>
+<div class="t fn4 " style="left:45rem;top:49rem;width:19.1250rem;height:1.8125rem;font-size:1.5000rem;line-height:1.8125rem;white-space:nowrap;text-align:left;color:#bdbdbd">NC 접점 스위치</div>
+<div class="t fn7 " style="left:65.6250rem;top:23.7500rem;width:8.1250rem;height:1.1875rem;font-size:1rem;line-height:1.1875rem;white-space:nowrap;text-align:left;color:#f5f5f5">POWER · LINK</div>
+<div class="r" style="left:65.6250rem;top:25.7500rem;width:18.7500rem;height:0.0625rem;background:#f5f5f5"></div>
+<div class="t fn7 " style="left:65.6250rem;top:27.7500rem;width:3.1875rem;height:1.1875rem;font-size:1rem;line-height:1.1875rem;white-space:nowrap;text-align:left;color:#f5f5f5">배터리</div>
+<div class="t fn4 " style="left:65.6250rem;top:29.5000rem;width:19.1250rem;height:1.8125rem;font-size:1.5000rem;line-height:1.8125rem;white-space:nowrap;text-align:left;color:#bdbdbd">12 V 10 Ah Li-ion</div>
+<div class="t fn7 " style="left:65.6250rem;top:34.2500rem;width:4.3125rem;height:1.1875rem;font-size:1rem;line-height:1.1875rem;white-space:nowrap;text-align:left;color:#f5f5f5">사용 시간</div>
+<div class="t fn4 " style="left:65.6250rem;top:36rem;width:19.1250rem;height:1.8125rem;font-size:1.5000rem;line-height:1.8125rem;white-space:nowrap;text-align:left;color:#bdbdbd">— h</div>
+<div class="t fn7 " style="left:65.6250rem;top:40.7500rem;width:4.3125rem;height:1.1875rem;font-size:1rem;line-height:1.1875rem;white-space:nowrap;text-align:left;color:#f5f5f5">충전 시간</div>
+<div class="t fn4 " style="left:65.6250rem;top:42.5000rem;width:19.1250rem;height:1.8125rem;font-size:1.5000rem;line-height:1.8125rem;white-space:nowrap;text-align:left;color:#bdbdbd">— h</div>
+<div class="t fn7 " style="left:65.6250rem;top:47.2500rem;width:2.2500rem;height:1.1875rem;font-size:1rem;line-height:1.1875rem;white-space:nowrap;text-align:left;color:#f5f5f5">통신</div>
+<div class="t fn4 " style="left:65.6250rem;top:49rem;width:19.1250rem;height:1.8125rem;font-size:1.5000rem;line-height:1.8125rem;white-space:nowrap;text-align:left;color:#bdbdbd">Wi-Fi (ESP32)</div>
+<div class="stage" data-viewer="specAMR" style="left:87.5000rem;top:18.7500rem;width:32.5000rem;height:48.7500rem"><div class="loading">loading 3D…</div></div><button type="button" class="hit" data-tab="amr" style="left:3.7500rem;top:15.3750rem;width:3.1875rem;height:2.7500rem" aria-label="AMR"></button><button type="button" class="hit" data-tab="agv" style="left:9.9375rem;top:15.3750rem;width:2.8750rem;height:2.7500rem" aria-label="AGV"></button><button type="button" class="hit" data-close style="left:113.7500rem;top:9.3750rem;width:3.2500rem;height:3.5000rem" aria-label="닫기"></button></div>
+<div class="ov" data-k="agv"><div class="t fi6 " style="left:3.7500rem;top:7.5000rem;width:28rem;height:4.8125rem;font-size:4rem;line-height:4.8125rem;white-space:nowrap;text-align:left;color:#f5f5f5">Specifications</div>
+<div class="t fi6 " style="left:114.5000rem;top:10rem;width:2.1250rem;height:2.4375rem;font-size:2rem;line-height:2.4375rem;white-space:nowrap;text-align:left;color:#f5f5f5">✕</div>
+<div class="t fn5 " style="left:3.7500rem;top:15.6250rem;width:3.5625rem;height:1.8125rem;font-size:1.5000rem;line-height:1.8125rem;white-space:nowrap;text-align:left;color:#808080">AMR</div>
+<div class="r" style="left:9.9375rem;top:18rem;width:2.8750rem;height:0.1250rem;background:#f5f5f5"></div>
+<div class="t fn5 " style="left:9.9375rem;top:15.6250rem;width:3.2500rem;height:1.8125rem;font-size:1.5000rem;line-height:1.8125rem;white-space:nowrap;text-align:left;color:#f5f5f5">AGV</div>
+<div class="t fn7 " style="left:3.7500rem;top:23.7500rem;width:7.3125rem;height:1.1875rem;font-size:1rem;line-height:1.1875rem;white-space:nowrap;text-align:left;color:#f5f5f5">DIMENSIONS</div>
+<div class="r" style="left:3.7500rem;top:25.7500rem;width:18.7500rem;height:0.0625rem;background:#f5f5f5"></div>
+<div class="t fn7 " style="left:3.7500rem;top:27.7500rem;width:2.2500rem;height:1.1875rem;font-size:1rem;line-height:1.1875rem;white-space:nowrap;text-align:left;color:#f5f5f5">길이</div>
+<div class="t fn4 " style="left:3.7500rem;top:29.5000rem;width:19.1250rem;height:1.8125rem;font-size:1.5000rem;line-height:1.8125rem;white-space:nowrap;text-align:left;color:#bdbdbd">약 254 mm</div>
+<div class="t fn7 " style="left:3.7500rem;top:34.2500rem;width:1.3125rem;height:1.1875rem;font-size:1rem;line-height:1.1875rem;white-space:nowrap;text-align:left;color:#f5f5f5">폭</div>
+<div class="t fn4 " style="left:3.7500rem;top:36rem;width:19.1250rem;height:1.8125rem;font-size:1.5000rem;line-height:1.8125rem;white-space:nowrap;text-align:left;color:#bdbdbd">약 191 mm</div>
+<div class="t fn7 " style="left:3.7500rem;top:40.7500rem;width:2.2500rem;height:1.1875rem;font-size:1rem;line-height:1.1875rem;white-space:nowrap;text-align:left;color:#f5f5f5">높이</div>
+<div class="t fn4 " style="left:3.7500rem;top:42.5000rem;width:19.1250rem;height:1.8125rem;font-size:1.5000rem;line-height:1.8125rem;white-space:nowrap;text-align:left;color:#bdbdbd">약 117 mm</div>
+<div class="t fn7 " style="left:3.7500rem;top:47.2500rem;width:2.2500rem;height:1.1875rem;font-size:1rem;line-height:1.1875rem;white-space:nowrap;text-align:left;color:#f5f5f5">무게</div>
+<div class="t fn4 " style="left:3.7500rem;top:49rem;width:19.1250rem;height:1.8125rem;font-size:1.5000rem;line-height:1.8125rem;white-space:nowrap;text-align:left;color:#bdbdbd">— kg</div>
+<div class="t fn7 " style="left:24.3750rem;top:23.7500rem;width:7.6875rem;height:1.1875rem;font-size:1rem;line-height:1.1875rem;white-space:nowrap;text-align:left;color:#f5f5f5">LOCOMOTION</div>
+<div class="r" style="left:24.3750rem;top:25.7500rem;width:18.7500rem;height:0.0625rem;background:#f5f5f5"></div>
+<div class="t fn7 " style="left:24.3750rem;top:27.7500rem;width:2.2500rem;height:1.1875rem;font-size:1rem;line-height:1.1875rem;white-space:nowrap;text-align:left;color:#f5f5f5">구동</div>
+<div class="t fn4 " style="left:24.3750rem;top:29.5000rem;width:19.1250rem;height:1.8125rem;font-size:1.5000rem;line-height:1.8125rem;white-space:nowrap;text-align:left;color:#bdbdbd">차동 2륜 · SCS215 × 2</div>
+<div class="t fn7 " style="left:24.3750rem;top:34.2500rem;width:4.3125rem;height:1.1875rem;font-size:1rem;line-height:1.1875rem;white-space:nowrap;text-align:left;color:#f5f5f5">최고 속도</div>
+<div class="t fn4 " style="left:24.3750rem;top:36rem;width:19.1250rem;height:1.8125rem;font-size:1.5000rem;line-height:1.8125rem;white-space:nowrap;text-align:left;color:#bdbdbd">— m/s</div>
+<div class="t fn7 " style="left:24.3750rem;top:40.7500rem;width:4.3125rem;height:1.1875rem;font-size:1rem;line-height:1.1875rem;white-space:nowrap;text-align:left;color:#f5f5f5">최대 하중</div>
+<div class="t fn4 " style="left:24.3750rem;top:42.5000rem;width:19.1250rem;height:1.8125rem;font-size:1.5000rem;line-height:1.8125rem;white-space:nowrap;text-align:left;color:#bdbdbd">— kg</div>
+<div class="t fn7 " style="left:24.3750rem;top:47.2500rem;width:4.3125rem;height:1.1875rem;font-size:1rem;line-height:1.1875rem;white-space:nowrap;text-align:left;color:#f5f5f5">회전 반경</div>
+<div class="t fn4 " style="left:24.3750rem;top:49rem;width:19.1250rem;height:1.8125rem;font-size:1.5000rem;line-height:1.8125rem;white-space:nowrap;text-align:left;color:#bdbdbd">— mm</div>
+<div class="t fn7 " style="left:45rem;top:23.7500rem;width:5.1875rem;height:1.1875rem;font-size:1rem;line-height:1.1875rem;white-space:nowrap;text-align:left;color:#f5f5f5">SENSING</div>
+<div class="r" style="left:45rem;top:25.7500rem;width:18.7500rem;height:0.0625rem;background:#f5f5f5"></div>
+<div class="t fn7 " style="left:45rem;top:27.7500rem;width:2.2500rem;height:1.1875rem;font-size:1rem;line-height:1.1875rem;white-space:nowrap;text-align:left;color:#f5f5f5">주행</div>
+<div class="t fn4 " style="left:45rem;top:29.5000rem;width:19.1250rem;height:1.8125rem;font-size:1.5000rem;line-height:1.8125rem;white-space:nowrap;text-align:left;color:#bdbdbd">라인 감지 센서 × 3</div>
+<div class="t fn7 " style="left:45rem;top:34.2500rem;width:3.1875rem;height:1.1875rem;font-size:1rem;line-height:1.1875rem;white-space:nowrap;text-align:left;color:#f5f5f5">카메라</div>
+<div class="t fn4 " style="left:45rem;top:36rem;width:19.1250rem;height:1.8125rem;font-size:1.5000rem;line-height:1.8125rem;white-space:nowrap;text-align:left;color:#bdbdbd">ESP32-CAM</div>
+<div class="t fn7 " style="left:45rem;top:40.7500rem;width:3.1875rem;height:1.1875rem;font-size:1rem;line-height:1.1875rem;white-space:nowrap;text-align:left;color:#f5f5f5">장애물</div>
+<div class="t fn4 " style="left:45rem;top:42.5000rem;width:19.1250rem;height:1.8125rem;font-size:1.5000rem;line-height:1.8125rem;white-space:nowrap;text-align:left;color:#bdbdbd">초음파 HC-SR04 × 2</div>
+<div class="t fn7 " style="left:45rem;top:47.2500rem;width:4.0625rem;height:1.1875rem;font-size:1rem;line-height:1.1875rem;white-space:nowrap;text-align:left;color:#f5f5f5">비상정지</div>
+<div class="t fn4 " style="left:45rem;top:49rem;width:19.1250rem;height:1.8125rem;font-size:1.5000rem;line-height:1.8125rem;white-space:nowrap;text-align:left;color:#bdbdbd">—</div>
+<div class="t fn7 " style="left:65.6250rem;top:23.7500rem;width:8.1250rem;height:1.1875rem;font-size:1rem;line-height:1.1875rem;white-space:nowrap;text-align:left;color:#f5f5f5">POWER · LINK</div>
+<div class="r" style="left:65.6250rem;top:25.7500rem;width:18.7500rem;height:0.0625rem;background:#f5f5f5"></div>
+<div class="t fn7 " style="left:65.6250rem;top:27.7500rem;width:3.1875rem;height:1.1875rem;font-size:1rem;line-height:1.1875rem;white-space:nowrap;text-align:left;color:#f5f5f5">배터리</div>
+<div class="t fn4 " style="left:65.6250rem;top:29.5000rem;width:19.1250rem;height:1.8125rem;font-size:1.5000rem;line-height:1.8125rem;white-space:nowrap;text-align:left;color:#bdbdbd">12 V</div>
+<div class="t fn7 " style="left:65.6250rem;top:34.2500rem;width:4.3125rem;height:1.1875rem;font-size:1rem;line-height:1.1875rem;white-space:nowrap;text-align:left;color:#f5f5f5">사용 시간</div>
+<div class="t fn4 " style="left:65.6250rem;top:36rem;width:19.1250rem;height:1.8125rem;font-size:1.5000rem;line-height:1.8125rem;white-space:nowrap;text-align:left;color:#bdbdbd">— h</div>
+<div class="t fn7 " style="left:65.6250rem;top:40.7500rem;width:4.3125rem;height:1.1875rem;font-size:1rem;line-height:1.1875rem;white-space:nowrap;text-align:left;color:#f5f5f5">충전 시간</div>
+<div class="t fn4 " style="left:65.6250rem;top:42.5000rem;width:19.1250rem;height:1.8125rem;font-size:1.5000rem;line-height:1.8125rem;white-space:nowrap;text-align:left;color:#bdbdbd">— h</div>
+<div class="t fn7 " style="left:65.6250rem;top:47.2500rem;width:2.2500rem;height:1.1875rem;font-size:1rem;line-height:1.1875rem;white-space:nowrap;text-align:left;color:#f5f5f5">통신</div>
+<div class="t fn4 " style="left:65.6250rem;top:49rem;width:19.1250rem;height:1.8125rem;font-size:1.5000rem;line-height:1.8125rem;white-space:nowrap;text-align:left;color:#bdbdbd">—</div>
+<div class="stage" data-viewer="specAGV" style="left:87.5000rem;top:18.7500rem;width:32.5000rem;height:48.7500rem"><div class="loading">loading 3D…</div></div><button type="button" class="hit" data-tab="amr" style="left:3.7500rem;top:15.3750rem;width:3.1875rem;height:2.7500rem" aria-label="AMR"></button><button type="button" class="hit" data-tab="agv" style="left:9.9375rem;top:15.3750rem;width:2.8750rem;height:2.7500rem" aria-label="AGV"></button><button type="button" class="hit" data-close style="left:113.7500rem;top:9.3750rem;width:3.2500rem;height:3.5000rem" aria-label="닫기"></button></div>
+</div></section>
+<section id="team" class="sl " data-ch="team" aria-label="Our Team"><div class="fr">
+<div class="t fi6 " style="left:3.7500rem;top:7.5000rem;width:23.2500rem;height:4.8125rem;font-size:4rem;line-height:4.8125rem;white-space:nowrap;text-align:left;color:#f5f5f5">OUR TEAM</div>
+<div class="r" style="left:3.7500rem;top:40rem;width:21.2500rem;height:0.0625rem;background:#f5f5f5"></div>
+<div class="t fi6 " style="left:3.7500rem;top:41.5000rem;width:9.5625rem;height:1.8125rem;font-size:1.5000rem;line-height:1.8125rem;white-space:nowrap;text-align:left;color:#f5f5f5">GYUMIN LEE</div>
+<div class="t fn5 " style="left:3.7500rem;top:44.2500rem;width:21.6250rem;height:1.5000rem;font-size:1.2500rem;line-height:1.5000rem;white-space:nowrap;text-align:left;color:#bdbdbd">팀장</div>
+<div class="t fn4 " style="left:3.7500rem;top:46.7500rem;width:21.6250rem;height:1.6250rem;font-size:1rem;line-height:1.6250rem;white-space:nowrap;text-align:left;color:#808080">PM, Leading, </div>
+<div class="r" style="left:26.5625rem;top:40rem;width:21.2500rem;height:0.0625rem;background:#f5f5f5"></div>
+<div class="t fi6 " style="left:26.5625rem;top:41.5000rem;width:10.2500rem;height:1.8125rem;font-size:1.5000rem;line-height:1.8125rem;white-space:nowrap;text-align:left;color:#f5f5f5">HEEWON KIM</div>
+<div class="t fn4 " style="left:26.5625rem;top:46.7500rem;width:21.6250rem;height:1.6250rem;font-size:1rem;line-height:1.6250rem;white-space:nowrap;text-align:left;color:#808080">Design, aMR</div>
+<div class="r" style="left:49.3750rem;top:40rem;width:21.2500rem;height:0.0625rem;background:#f5f5f5"></div>
+<div class="t fi6 " style="left:49.3750rem;top:41.5000rem;width:10.1250rem;height:1.8125rem;font-size:1.5000rem;line-height:1.8125rem;white-space:nowrap;text-align:left;color:#f5f5f5">CHANHEE JO</div>
+<div class="t fn4 " style="left:49.3750rem;top:46.7500rem;width:21.6250rem;height:1.6250rem;font-size:1rem;line-height:1.6250rem;white-space:nowrap;text-align:left;color:#808080">AGV</div>
+<div class="r" style="left:72.1875rem;top:40rem;width:21.2500rem;height:0.0625rem;background:#f5f5f5"></div>
+<div class="t fi6 " style="left:72.1875rem;top:41.5000rem;width:10.4375rem;height:1.8125rem;font-size:1.5000rem;line-height:1.8125rem;white-space:nowrap;text-align:left;color:#f5f5f5">JUCHAN YOO</div>
+<div class="t fn4 " style="left:72.1875rem;top:46.7500rem;width:21.6250rem;height:1.6250rem;font-size:1rem;line-height:1.6250rem;white-space:nowrap;text-align:left;color:#808080">lift</div>
+<div class="r" style="left:95rem;top:40rem;width:21.2500rem;height:0.0625rem;background:#f5f5f5"></div>
+<div class="t fi6 " style="left:95rem;top:41.5000rem;width:8.1875rem;height:1.8125rem;font-size:1.5000rem;line-height:1.8125rem;white-space:nowrap;text-align:left;color:#f5f5f5">KIHUN LEE</div>
+<div class="t fn4 " style="left:95rem;top:46.7500rem;width:21.6250rem;height:1.6250rem;font-size:1rem;line-height:1.6250rem;white-space:nowrap;text-align:left;color:#808080">맡은 일 2~3줄</div>
+</div></section>
+<section id="gantt" class="sl " data-ch="team" aria-label="Gantt Chart"><div class="fr">
+<div class="t fi6 " style="left:3.7500rem;top:7.5000rem;width:40.0625rem;height:4.8125rem;font-size:4rem;line-height:4.8125rem;white-space:nowrap;text-align:left;color:#f5f5f5">Gantt Chart</div>
+<div class="r" style="left:85rem;top:11.7500rem;width:1.6250rem;height:0.7500rem;background:#f5f5f5"></div>
+<div class="t fn5 " style="left:87rem;top:11.3750rem;width:2.2500rem;height:1.1875rem;font-size:1rem;line-height:1.1875rem;white-space:nowrap;text-align:left;color:#bdbdbd">공통</div>
+<div class="ms" style="left:109.5625rem;top:11.5000rem;width:1.0625rem;height:1.0625rem"><i style="width:0.7513rem;height:0.7513rem;background:#f5f5f5"></i></div>
+<div class="t fn5 " style="left:111.3750rem;top:11.3750rem;width:3.1875rem;height:1.1875rem;font-size:1rem;line-height:1.1875rem;white-space:nowrap;text-align:left;color:#bdbdbd">대일정</div>
+<div class="t fn7 " style="left:27.8750rem;top:15.6250rem;width:2.5000rem;height:1.1875rem;font-size:1rem;line-height:1.1875rem;white-space:nowrap;text-align:left;color:#f5f5f5">10월</div>
+<div class="t fn7 " style="left:45.8125rem;top:15.6250rem;width:2.5000rem;height:1.1875rem;font-size:1rem;line-height:1.1875rem;white-space:nowrap;text-align:left;color:#f5f5f5">11월</div>
+<div class="t fn7 " style="left:89.1875rem;top:15.6250rem;width:2.5000rem;height:1.1875rem;font-size:1rem;line-height:1.1875rem;white-space:nowrap;text-align:left;color:#f5f5f5">12월</div>
+<div class="t fg4 " style="left:27.3125rem;top:18.7500rem;width:1.3750rem;height:1.0625rem;font-size:0.8125rem;line-height:1.0625rem;white-space:nowrap;text-align:left;color:#ffffff">19</div>
+<div class="r" style="left:27.8750rem;top:21.0625rem;width:0.0625rem;height:38.1250rem;background:#242424"></div>
+<div class="t fg4 " style="left:37rem;top:18.7500rem;width:1.3750rem;height:1.0625rem;font-size:0.8125rem;line-height:1.0625rem;white-space:nowrap;text-align:left;color:#ffffff">26</div>
+<div class="r" style="left:37.5000rem;top:21.0625rem;width:0.0625rem;height:38.1250rem;background:#242424"></div>
+<div class="t fg4 " style="left:46.6875rem;top:18.7500rem;width:1.3750rem;height:1.0625rem;font-size:0.8125rem;line-height:1.0625rem;white-space:nowrap;text-align:left;color:#ffffff">02</div>
+<div class="r" style="left:47.1875rem;top:21.0625rem;width:0.0625rem;height:38.1250rem;background:#242424"></div>
+<div class="t fg4 " style="left:56.3125rem;top:18.7500rem;width:1.3750rem;height:1.0625rem;font-size:0.8125rem;line-height:1.0625rem;white-space:nowrap;text-align:left;color:#ffffff">09</div>
+<div class="r" style="left:56.8750rem;top:21.0625rem;width:0.0625rem;height:38.1250rem;background:#242424"></div>
+<div class="t fg4 " style="left:66rem;top:18.7500rem;width:1.3750rem;height:1.0625rem;font-size:0.8125rem;line-height:1.0625rem;white-space:nowrap;text-align:left;color:#ffffff">16</div>
+<div class="r" style="left:66.5000rem;top:21.0625rem;width:0.0625rem;height:38.1250rem;background:#242424"></div>
+<div class="t fg4 " style="left:75.6875rem;top:18.7500rem;width:1.3750rem;height:1.0625rem;font-size:0.8125rem;line-height:1.0625rem;white-space:nowrap;text-align:left;color:#ffffff">23</div>
+<div class="r" style="left:76.1875rem;top:21.0625rem;width:0.0625rem;height:38.1250rem;background:#242424"></div>
+<div class="t fg4 " style="left:85.3125rem;top:18.7500rem;width:1.3750rem;height:1.0625rem;font-size:0.8125rem;line-height:1.0625rem;white-space:nowrap;text-align:left;color:#ffffff">30</div>
+<div class="r" style="left:85.8750rem;top:21.0625rem;width:0.0625rem;height:38.1250rem;background:#242424"></div>
+<div class="t fg4 " style="left:95rem;top:18.7500rem;width:1.3750rem;height:1.0625rem;font-size:0.8125rem;line-height:1.0625rem;white-space:nowrap;text-align:left;color:#ffffff">07</div>
+<div class="r" style="left:95.5625rem;top:21.0625rem;width:0.0625rem;height:38.1250rem;background:#242424"></div>
+<div class="t fg4 " style="left:104.6875rem;top:18.7500rem;width:1.3750rem;height:1.0625rem;font-size:0.8125rem;line-height:1.0625rem;white-space:nowrap;text-align:left;color:#ffffff">14</div>
+<div class="r" style="left:105.1875rem;top:21.0625rem;width:0.0625rem;height:38.1250rem;background:#242424"></div>
+<div class="t fg4 " style="left:114.3125rem;top:18.7500rem;width:1.3750rem;height:1.0625rem;font-size:0.8125rem;line-height:1.0625rem;white-space:nowrap;text-align:left;color:#ffffff">21</div>
+<div class="r" style="left:114.8750rem;top:21.0625rem;width:0.0625rem;height:38.1250rem;background:#242424"></div>
+<div class="r" style="left:3.7500rem;top:20.9375rem;width:112.5000rem;height:0.0625rem;background:#f5f5f5"></div>
+<div class="t fn7 " style="left:3.7500rem;top:22.3125rem;width:8rem;height:1.1875rem;font-size:1rem;line-height:1.1875rem;white-space:nowrap;text-align:left;color:#f5f5f5">요구사양서 대일정</div>
+<div class="ms" style="left:46.6875rem;top:22.3125rem;width:1.0625rem;height:1.0625rem"><i style="width:0.7513rem;height:0.7513rem;background:#f5f5f5"></i></div>
+<div class="ms" style="left:56.3750rem;top:22.3125rem;width:1.0625rem;height:1.0625rem"><i style="width:0.7513rem;height:0.7513rem;background:#f5f5f5"></i></div>
+<div class="ms" style="left:61.9375rem;top:22.3125rem;width:1.0625rem;height:1.0625rem"><i style="width:0.7513rem;height:0.7513rem;background:#f5f5f5"></i></div>
+<div class="ms" style="left:68.8125rem;top:22.3125rem;width:1.0625rem;height:1.0625rem"><i style="width:0.7513rem;height:0.7513rem;background:#f5f5f5"></i></div>
+<div class="ms" style="left:71.5625rem;top:22.3125rem;width:1.0625rem;height:1.0625rem"><i style="width:0.7513rem;height:0.7513rem;background:#f5f5f5"></i></div>
+<div class="ms" style="left:81.3125rem;top:22.3125rem;width:1.0625rem;height:1.0625rem"><i style="width:0.7513rem;height:0.7513rem;background:#f5f5f5"></i></div>
+<div class="ms" style="left:85.3750rem;top:22.3125rem;width:1.0625rem;height:1.0625rem"><i style="width:0.7513rem;height:0.7513rem;background:#f5f5f5"></i></div>
+<div class="r" style="left:3.7500rem;top:24.8125rem;width:112.5000rem;height:0.0625rem;background:#383838"></div>
+<div class="t fn4 " style="left:3.7500rem;top:26.0625rem;width:12rem;height:1.1875rem;font-size:1rem;line-height:1.1875rem;white-space:nowrap;text-align:left;color:#bdbdbd">요구사항서 분석 · 역할 분담</div>
+<div class="r" style="left:30.6250rem;top:26.2500rem;width:11.0625rem;height:0.8750rem;background:#f5f5f5"></div>
+<div class="t fn4 " style="left:3.7500rem;top:29.1250rem;width:9.5625rem;height:1.1875rem;font-size:1rem;line-height:1.1875rem;white-space:nowrap;text-align:left;color:#bdbdbd">로봇 컨셉 선정 및 설계</div>
+<div class="r" style="left:37.5000rem;top:29.3125rem;width:20.6875rem;height:0.8750rem;background:#f5f5f5"></div>
+<div class="t fn4 " style="left:3.7500rem;top:32.1875rem;width:9rem;height:1.1875rem;font-size:1rem;line-height:1.1875rem;white-space:nowrap;text-align:left;color:#bdbdbd">HW 구상 · 부품 선정</div>
+<div class="r" style="left:47.1875rem;top:32.3750rem;width:19.3125rem;height:0.8750rem;background:#f5f5f5"></div>
+<div class="t fn4 " style="left:3.7500rem;top:35.2500rem;width:5.4375rem;height:1.1875rem;font-size:1rem;line-height:1.1875rem;white-space:nowrap;text-align:left;color:#bdbdbd">출력 및 개선</div>
+<div class="r" style="left:47.1875rem;top:35.4375rem;width:23.5000rem;height:0.8750rem;background:#f5f5f5"></div>
+<div class="t fn4 " style="left:3.7500rem;top:38.3125rem;width:4.3125rem;height:1.1875rem;font-size:1rem;line-height:1.1875rem;white-space:nowrap;text-align:left;color:#bdbdbd">중간 발표</div>
+<div class="ms" style="left:68.8125rem;top:38.2500rem;width:1.2500rem;height:1.2500rem"><i style="width:0.8839rem;height:0.8839rem;background:#f5f5f5"></i></div>
+<div class="t fn4 " style="left:3.7500rem;top:41.3750rem;width:2.2500rem;height:1.1875rem;font-size:1rem;line-height:1.1875rem;white-space:nowrap;text-align:left;color:#bdbdbd">설계</div>
+<div class="r" style="left:47.1875rem;top:41.5625rem;width:59.3125rem;height:0.8750rem;background:#f5f5f5"></div>
+<div class="r" style="left:56.8750rem;top:44.6250rem;width:49.6250rem;height:0.8750rem;background:#f5f5f5"></div>
+<div class="t fn4 " style="left:3.7500rem;top:44.4375rem;width:9.5625rem;height:1.1875rem;font-size:1rem;line-height:1.1875rem;white-space:nowrap;text-align:left;color:#bdbdbd">3D 프린팅 목업 · 보완</div>
+<div class="r" style="left:94.0625rem;top:47.6875rem;width:12.4375rem;height:0.8750rem;background:#f5f5f5"></div>
+<div class="t fn4 " style="left:3.7500rem;top:47.5000rem;width:7.1875rem;height:1.1875rem;font-size:1rem;line-height:1.1875rem;white-space:nowrap;text-align:left;color:#bdbdbd">금형 · 사출 검토</div>
+<div class="t fn4 " style="left:3.7500rem;top:50.5625rem;width:6.1250rem;height:1.1875rem;font-size:1rem;line-height:1.1875rem;white-space:nowrap;text-align:left;color:#bdbdbd">나스트란 해석</div>
+<div class="r" style="left:106.5000rem;top:50.7500rem;width:4.1250rem;height:0.8750rem;background:#f5f5f5"></div>
+<div class="t fn4 " style="left:3.7500rem;top:53.6250rem;width:8.8125rem;height:1.1875rem;font-size:1rem;line-height:1.1875rem;white-space:nowrap;text-align:left;color:#bdbdbd">Generative Design</div>
+<div class="r" style="left:107.8750rem;top:53.8125rem;width:1.3750rem;height:0.8750rem;background:#f5f5f5"></div>
+<div class="t fn4 " style="left:3.7500rem;top:56.6875rem;width:6.9375rem;height:1.1875rem;font-size:1rem;line-height:1.1875rem;white-space:nowrap;text-align:left;color:#bdbdbd">승인도 · 단품도</div>
+<div class="r" style="left:110.6875rem;top:56.8750rem;width:4.1250rem;height:0.8750rem;background:#f5f5f5"></div>
+<div class="t fn4 " style="left:3.7500rem;top:59.7500rem;width:4.3125rem;height:1.1875rem;font-size:1rem;line-height:1.1875rem;white-space:nowrap;text-align:left;color:#bdbdbd">최종 발표 </div>
+<div class="ms" style="left:115.8750rem;top:59.6875rem;width:1.2500rem;height:1.2500rem"><i style="width:0.8839rem;height:0.8839rem;background:#f5f5f5"></i></div>
+<div class="t fg4 " style="left:28.6875rem;top:18.7500rem;width:1.3750rem;height:1.0625rem;font-size:0.8125rem;line-height:1.0625rem;white-space:nowrap;text-align:left;color:#bdbdbd">20</div>
+<div class="r" style="left:29.2500rem;top:20.3125rem;width:0.0625rem;height:0.6250rem;background:#808080"></div>
+<div class="t fg4 " style="left:30.0625rem;top:18.7500rem;width:1.3750rem;height:1.0625rem;font-size:0.8125rem;line-height:1.0625rem;white-space:nowrap;text-align:left;color:#bdbdbd">21</div>
+<div class="r" style="left:30.6250rem;top:20.3125rem;width:0.0625rem;height:0.6250rem;background:#808080"></div>
+<div class="t fg4 " style="left:31.4375rem;top:18.7500rem;width:1.3750rem;height:1.0625rem;font-size:0.8125rem;line-height:1.0625rem;white-space:nowrap;text-align:left;color:#bdbdbd">22</div>
+<div class="r" style="left:32rem;top:20.3125rem;width:0.0625rem;height:0.6250rem;background:#808080"></div>
+<div class="t fg4 " style="left:32.8750rem;top:18.7500rem;width:1.3750rem;height:1.0625rem;font-size:0.8125rem;line-height:1.0625rem;white-space:nowrap;text-align:left;color:#bdbdbd">23</div>
+<div class="r" style="left:33.3750rem;top:20.3125rem;width:0.0625rem;height:0.6250rem;background:#808080"></div>
+<div class="t fg4 " style="left:34.2500rem;top:18.7500rem;width:1.3750rem;height:1.0625rem;font-size:0.8125rem;line-height:1.0625rem;white-space:nowrap;text-align:left;color:#bdbdbd">24</div>
+<div class="r" style="left:34.7500rem;top:20.3125rem;width:0.0625rem;height:0.6250rem;background:#808080"></div>
+<div class="t fg4 " style="left:35.6250rem;top:18.7500rem;width:1.3750rem;height:1.0625rem;font-size:0.8125rem;line-height:1.0625rem;white-space:nowrap;text-align:left;color:#bdbdbd">25</div>
+<div class="r" style="left:36.1250rem;top:20.3125rem;width:0.0625rem;height:0.6250rem;background:#808080"></div>
+<div class="t fg4 " style="left:38.3750rem;top:18.7500rem;width:1.3750rem;height:1.0625rem;font-size:0.8125rem;line-height:1.0625rem;white-space:nowrap;text-align:left;color:#bdbdbd">27</div>
+<div class="r" style="left:38.9375rem;top:20.3125rem;width:0.0625rem;height:0.6250rem;background:#808080"></div>
+<div class="t fg4 " style="left:39.7500rem;top:18.7500rem;width:1.3750rem;height:1.0625rem;font-size:0.8125rem;line-height:1.0625rem;white-space:nowrap;text-align:left;color:#bdbdbd">28</div>
+<div class="r" style="left:40.3125rem;top:20.3125rem;width:0.0625rem;height:0.6250rem;background:#808080"></div>
+<div class="t fg4 " style="left:41.1250rem;top:18.7500rem;width:1.3750rem;height:1.0625rem;font-size:0.8125rem;line-height:1.0625rem;white-space:nowrap;text-align:left;color:#bdbdbd">29</div>
+<div class="r" style="left:41.6875rem;top:20.3125rem;width:0.0625rem;height:0.6250rem;background:#808080"></div>
+<div class="t fg4 " style="left:42.5000rem;top:18.7500rem;width:1.3750rem;height:1.0625rem;font-size:0.8125rem;line-height:1.0625rem;white-space:nowrap;text-align:left;color:#bdbdbd">30</div>
+<div class="r" style="left:43.0625rem;top:20.3125rem;width:0.0625rem;height:0.6250rem;background:#808080"></div>
+<div class="t fg4 " style="left:43.8750rem;top:18.7500rem;width:1.3750rem;height:1.0625rem;font-size:0.8125rem;line-height:1.0625rem;white-space:nowrap;text-align:left;color:#bdbdbd">31</div>
+<div class="r" style="left:44.4375rem;top:20.3125rem;width:0.0625rem;height:0.6250rem;background:#808080"></div>
+<div class="t fg4 " style="left:45.2500rem;top:18.7500rem;width:1.3750rem;height:1.0625rem;font-size:0.8125rem;line-height:1.0625rem;white-space:nowrap;text-align:left;color:#ffffff">01</div>
+<div class="r" style="left:45.8125rem;top:20.3125rem;width:0.0625rem;height:0.6250rem;background:#808080"></div>
+<div class="r" style="left:45.8125rem;top:21.0625rem;width:0.0625rem;height:38.1250rem;background:#444444"></div>
+<div class="t fg4 " style="left:48.0625rem;top:18.7500rem;width:1.3750rem;height:1.0625rem;font-size:0.8125rem;line-height:1.0625rem;white-space:nowrap;text-align:left;color:#bdbdbd">03</div>
+<div class="r" style="left:48.5625rem;top:20.3125rem;width:0.0625rem;height:0.6250rem;background:#808080"></div>
+<div class="t fg4 " style="left:49.4375rem;top:18.7500rem;width:1.3750rem;height:1.0625rem;font-size:0.8125rem;line-height:1.0625rem;white-space:nowrap;text-align:left;color:#bdbdbd">04</div>
+<div class="r" style="left:49.9375rem;top:20.3125rem;width:0.0625rem;height:0.6250rem;background:#808080"></div>
+<div class="t fg4 " style="left:50.8125rem;top:18.7500rem;width:1.3750rem;height:1.0625rem;font-size:0.8125rem;line-height:1.0625rem;white-space:nowrap;text-align:left;color:#bdbdbd">05</div>
+<div class="r" style="left:51.3125rem;top:20.3125rem;width:0.0625rem;height:0.6250rem;background:#808080"></div>
+<div class="t fg4 " style="left:52.1875rem;top:18.7500rem;width:1.3750rem;height:1.0625rem;font-size:0.8125rem;line-height:1.0625rem;white-space:nowrap;text-align:left;color:#bdbdbd">06</div>
+<div class="r" style="left:52.6875rem;top:20.3125rem;width:0.0625rem;height:0.6250rem;background:#808080"></div>
+<div class="t fg4 " style="left:53.5625rem;top:18.7500rem;width:1.3750rem;height:1.0625rem;font-size:0.8125rem;line-height:1.0625rem;white-space:nowrap;text-align:left;color:#bdbdbd">07</div>
+<div class="r" style="left:54.1250rem;top:20.3125rem;width:0.0625rem;height:0.6250rem;background:#808080"></div>
+<div class="t fg4 " style="left:54.9375rem;top:18.7500rem;width:1.3750rem;height:1.0625rem;font-size:0.8125rem;line-height:1.0625rem;white-space:nowrap;text-align:left;color:#bdbdbd">08</div>
+<div class="r" style="left:55.5000rem;top:20.3125rem;width:0.0625rem;height:0.6250rem;background:#808080"></div>
+<div class="t fg4 " style="left:57.6875rem;top:18.7500rem;width:1.3750rem;height:1.0625rem;font-size:0.8125rem;line-height:1.0625rem;white-space:nowrap;text-align:left;color:#bdbdbd">10</div>
+<div class="r" style="left:58.2500rem;top:20.3125rem;width:0.0625rem;height:0.6250rem;background:#808080"></div>
+<div class="t fg4 " style="left:59.0625rem;top:18.7500rem;width:1.3750rem;height:1.0625rem;font-size:0.8125rem;line-height:1.0625rem;white-space:nowrap;text-align:left;color:#bdbdbd">11</div>
+<div class="r" style="left:59.6250rem;top:20.3125rem;width:0.0625rem;height:0.6250rem;background:#808080"></div>
+<div class="t fg4 " style="left:60.5000rem;top:18.7500rem;width:1.3750rem;height:1.0625rem;font-size:0.8125rem;line-height:1.0625rem;white-space:nowrap;text-align:left;color:#bdbdbd">12</div>
+<div class="r" style="left:61rem;top:20.3125rem;width:0.0625rem;height:0.6250rem;background:#808080"></div>
+<div class="t fg4 " style="left:61.8750rem;top:18.7500rem;width:1.3750rem;height:1.0625rem;font-size:0.8125rem;line-height:1.0625rem;white-space:nowrap;text-align:left;color:#bdbdbd">13</div>
+<div class="r" style="left:62.3750rem;top:20.3125rem;width:0.0625rem;height:0.6250rem;background:#808080"></div>
+<div class="t fg4 " style="left:63.2500rem;top:18.7500rem;width:1.3750rem;height:1.0625rem;font-size:0.8125rem;line-height:1.0625rem;white-space:nowrap;text-align:left;color:#bdbdbd">14</div>
+<div class="r" style="left:63.7500rem;top:20.3125rem;width:0.0625rem;height:0.6250rem;background:#808080"></div>
+<div class="t fg4 " style="left:64.6250rem;top:18.7500rem;width:1.3750rem;height:1.0625rem;font-size:0.8125rem;line-height:1.0625rem;white-space:nowrap;text-align:left;color:#bdbdbd">15</div>
+<div class="r" style="left:65.1250rem;top:20.3125rem;width:0.0625rem;height:0.6250rem;background:#808080"></div>
+<div class="t fg4 " style="left:67.3750rem;top:18.7500rem;width:1.3750rem;height:1.0625rem;font-size:0.8125rem;line-height:1.0625rem;white-space:nowrap;text-align:left;color:#bdbdbd">17</div>
+<div class="r" style="left:67.9375rem;top:20.3125rem;width:0.0625rem;height:0.6250rem;background:#808080"></div>
+<div class="t fg4 " style="left:68.7500rem;top:18.7500rem;width:1.3750rem;height:1.0625rem;font-size:0.8125rem;line-height:1.0625rem;white-space:nowrap;text-align:left;color:#ff6b29">18</div>
+<div class="r" style="left:69.3125rem;top:20.3125rem;width:0.0625rem;height:0.6250rem;background:#808080"></div>
+<div class="t fg4 " style="left:70.1250rem;top:18.7500rem;width:1.3750rem;height:1.0625rem;font-size:0.8125rem;line-height:1.0625rem;white-space:nowrap;text-align:left;color:#bdbdbd">19</div>
+<div class="r" style="left:70.6875rem;top:20.3125rem;width:0.0625rem;height:0.6250rem;background:#808080"></div>
+<div class="t fg4 " style="left:71.5000rem;top:18.7500rem;width:1.3750rem;height:1.0625rem;font-size:0.8125rem;line-height:1.0625rem;white-space:nowrap;text-align:left;color:#bdbdbd">20</div>
+<div class="r" style="left:72.0625rem;top:20.3125rem;width:0.0625rem;height:0.6250rem;background:#808080"></div>
+<div class="t fg4 " style="left:72.8750rem;top:18.7500rem;width:1.3750rem;height:1.0625rem;font-size:0.8125rem;line-height:1.0625rem;white-space:nowrap;text-align:left;color:#bdbdbd">21</div>
+<div class="r" style="left:73.4375rem;top:20.3125rem;width:0.0625rem;height:0.6250rem;background:#808080"></div>
+<div class="t fg4 " style="left:74.2500rem;top:18.7500rem;width:1.3750rem;height:1.0625rem;font-size:0.8125rem;line-height:1.0625rem;white-space:nowrap;text-align:left;color:#bdbdbd">22</div>
+<div class="r" style="left:74.8125rem;top:20.3125rem;width:0.0625rem;height:0.6250rem;background:#808080"></div>
+<div class="t fg4 " style="left:77.0625rem;top:18.7500rem;width:1.3750rem;height:1.0625rem;font-size:0.8125rem;line-height:1.0625rem;white-space:nowrap;text-align:left;color:#bdbdbd">24</div>
+<div class="r" style="left:77.5625rem;top:20.3125rem;width:0.0625rem;height:0.6250rem;background:#808080"></div>
+<div class="t fg4 " style="left:78.4375rem;top:18.7500rem;width:1.3750rem;height:1.0625rem;font-size:0.8125rem;line-height:1.0625rem;white-space:nowrap;text-align:left;color:#bdbdbd">25</div>
+<div class="r" style="left:78.9375rem;top:20.3125rem;width:0.0625rem;height:0.6250rem;background:#808080"></div>
+<div class="t fg4 " style="left:79.8125rem;top:18.7500rem;width:1.3750rem;height:1.0625rem;font-size:0.8125rem;line-height:1.0625rem;white-space:nowrap;text-align:left;color:#bdbdbd">26</div>
+<div class="r" style="left:80.3125rem;top:20.3125rem;width:0.0625rem;height:0.6250rem;background:#808080"></div>
+<div class="t fg4 " style="left:81.1875rem;top:18.7500rem;width:1.3750rem;height:1.0625rem;font-size:0.8125rem;line-height:1.0625rem;white-space:nowrap;text-align:left;color:#bdbdbd">27</div>
+<div class="r" style="left:81.7500rem;top:20.3125rem;width:0.0625rem;height:0.6250rem;background:#808080"></div>
+<div class="t fg4 " style="left:82.5625rem;top:18.7500rem;width:1.3750rem;height:1.0625rem;font-size:0.8125rem;line-height:1.0625rem;white-space:nowrap;text-align:left;color:#bdbdbd">28</div>
+<div class="r" style="left:83.1250rem;top:20.3125rem;width:0.0625rem;height:0.6250rem;background:#808080"></div>
+<div class="t fg4 " style="left:83.9375rem;top:18.7500rem;width:1.3750rem;height:1.0625rem;font-size:0.8125rem;line-height:1.0625rem;white-space:nowrap;text-align:left;color:#bdbdbd">29</div>
+<div class="r" style="left:84.5000rem;top:20.3125rem;width:0.0625rem;height:0.6250rem;background:#808080"></div>
+<div class="t fg4 " style="left:86.6875rem;top:18.7500rem;width:1.3750rem;height:1.0625rem;font-size:0.8125rem;line-height:1.0625rem;white-space:nowrap;text-align:left;color:#ffffff">01</div>
+<div class="r" style="left:87.2500rem;top:20.3125rem;width:0.0625rem;height:0.6250rem;background:#808080"></div>
+<div class="r" style="left:87.2500rem;top:21.0625rem;width:0.0625rem;height:38.1250rem;background:#444444"></div>
+<div class="t fg4 " style="left:88.0625rem;top:18.7500rem;width:1.3750rem;height:1.0625rem;font-size:0.8125rem;line-height:1.0625rem;white-space:nowrap;text-align:left;color:#bdbdbd">02</div>
+<div class="r" style="left:88.6250rem;top:20.3125rem;width:0.0625rem;height:0.6250rem;background:#808080"></div>
+<div class="t fg4 " style="left:89.5000rem;top:18.7500rem;width:1.3750rem;height:1.0625rem;font-size:0.8125rem;line-height:1.0625rem;white-space:nowrap;text-align:left;color:#bdbdbd">03</div>
+<div class="r" style="left:90rem;top:20.3125rem;width:0.0625rem;height:0.6250rem;background:#808080"></div>
+<div class="t fg4 " style="left:90.8750rem;top:18.7500rem;width:1.3750rem;height:1.0625rem;font-size:0.8125rem;line-height:1.0625rem;white-space:nowrap;text-align:left;color:#bdbdbd">04</div>
+<div class="r" style="left:91.3750rem;top:20.3125rem;width:0.0625rem;height:0.6250rem;background:#808080"></div>
+<div class="t fg4 " style="left:92.2500rem;top:18.7500rem;width:1.3750rem;height:1.0625rem;font-size:0.8125rem;line-height:1.0625rem;white-space:nowrap;text-align:left;color:#bdbdbd">05</div>
+<div class="r" style="left:92.7500rem;top:20.3125rem;width:0.0625rem;height:0.6250rem;background:#808080"></div>
+<div class="t fg4 " style="left:93.6250rem;top:18.7500rem;width:1.3750rem;height:1.0625rem;font-size:0.8125rem;line-height:1.0625rem;white-space:nowrap;text-align:left;color:#bdbdbd">06</div>
+<div class="r" style="left:94.1250rem;top:20.3125rem;width:0.0625rem;height:0.6250rem;background:#808080"></div>
+<div class="t fg4 " style="left:96.3750rem;top:18.7500rem;width:1.3750rem;height:1.0625rem;font-size:0.8125rem;line-height:1.0625rem;white-space:nowrap;text-align:left;color:#bdbdbd">08</div>
+<div class="r" style="left:96.9375rem;top:20.3125rem;width:0.0625rem;height:0.6250rem;background:#808080"></div>
+<div class="t fg4 " style="left:97.7500rem;top:18.7500rem;width:1.3750rem;height:1.0625rem;font-size:0.8125rem;line-height:1.0625rem;white-space:nowrap;text-align:left;color:#bdbdbd">09</div>
+<div class="r" style="left:98.3125rem;top:20.3125rem;width:0.0625rem;height:0.6250rem;background:#808080"></div>
+<div class="t fg4 " style="left:99.1250rem;top:18.7500rem;width:1.3750rem;height:1.0625rem;font-size:0.8125rem;line-height:1.0625rem;white-space:nowrap;text-align:left;color:#bdbdbd">10</div>
+<div class="r" style="left:99.6875rem;top:20.3125rem;width:0.0625rem;height:0.6250rem;background:#808080"></div>
+<div class="t fg4 " style="left:100.5000rem;top:18.7500rem;width:1.3750rem;height:1.0625rem;font-size:0.8125rem;line-height:1.0625rem;white-space:nowrap;text-align:left;color:#bdbdbd">11</div>
+<div class="r" style="left:101.0625rem;top:20.3125rem;width:0.0625rem;height:0.6250rem;background:#808080"></div>
+<div class="t fg4 " style="left:101.8750rem;top:18.7500rem;width:1.3750rem;height:1.0625rem;font-size:0.8125rem;line-height:1.0625rem;white-space:nowrap;text-align:left;color:#bdbdbd">12</div>
+<div class="r" style="left:102.4375rem;top:20.3125rem;width:0.0625rem;height:0.6250rem;background:#808080"></div>
+<div class="t fg4 " style="left:103.3125rem;top:18.7500rem;width:1.3750rem;height:1.0625rem;font-size:0.8125rem;line-height:1.0625rem;white-space:nowrap;text-align:left;color:#bdbdbd">13</div>
+<div class="r" style="left:103.8125rem;top:20.3125rem;width:0.0625rem;height:0.6250rem;background:#808080"></div>
+<div class="t fg4 " style="left:106.0625rem;top:18.7500rem;width:1.3750rem;height:1.0625rem;font-size:0.8125rem;line-height:1.0625rem;white-space:nowrap;text-align:left;color:#bdbdbd">15</div>
+<div class="r" style="left:106.5625rem;top:20.3125rem;width:0.0625rem;height:0.6250rem;background:#808080"></div>
+<div class="t fg4 " style="left:107.4375rem;top:18.7500rem;width:1.3750rem;height:1.0625rem;font-size:0.8125rem;line-height:1.0625rem;white-space:nowrap;text-align:left;color:#bdbdbd">16</div>
+<div class="r" style="left:107.9375rem;top:20.3125rem;width:0.0625rem;height:0.6250rem;background:#808080"></div>
+<div class="t fg4 " style="left:108.8125rem;top:18.7500rem;width:1.3750rem;height:1.0625rem;font-size:0.8125rem;line-height:1.0625rem;white-space:nowrap;text-align:left;color:#bdbdbd">17</div>
+<div class="r" style="left:109.3750rem;top:20.3125rem;width:0.0625rem;height:0.6250rem;background:#808080"></div>
+<div class="t fg4 " style="left:110.1875rem;top:18.7500rem;width:1.3750rem;height:1.0625rem;font-size:0.8125rem;line-height:1.0625rem;white-space:nowrap;text-align:left;color:#bdbdbd">18</div>
+<div class="r" style="left:110.7500rem;top:20.3125rem;width:0.0625rem;height:0.6250rem;background:#808080"></div>
+<div class="t fg4 " style="left:111.5625rem;top:18.7500rem;width:1.3750rem;height:1.0625rem;font-size:0.8125rem;line-height:1.0625rem;white-space:nowrap;text-align:left;color:#bdbdbd">19</div>
+<div class="r" style="left:112.1250rem;top:20.3125rem;width:0.0625rem;height:0.6250rem;background:#808080"></div>
+<div class="t fg4 " style="left:112.9375rem;top:18.7500rem;width:1.3750rem;height:1.0625rem;font-size:0.8125rem;line-height:1.0625rem;white-space:nowrap;text-align:left;color:#bdbdbd">20</div>
+<div class="r" style="left:113.5000rem;top:20.3125rem;width:0.0625rem;height:0.6250rem;background:#808080"></div>
+<div class="t fg4 " style="left:115.6875rem;top:18.7500rem;width:1.3750rem;height:1.0625rem;font-size:0.8125rem;line-height:1.0625rem;white-space:nowrap;text-align:left;color:#ff6b29">22</div>
+<div class="r" style="left:116.2500rem;top:20.3125rem;width:0.0625rem;height:0.6250rem;background:#808080"></div>
+</div></section>
+<section id="requirements" class="sl " data-ch="design" aria-label="Requirements"><div class="fr">
+<div class="t fi6 " style="left:3.7500rem;top:7.5000rem;width:29.2500rem;height:4.8125rem;font-size:4rem;line-height:4.8125rem;white-space:nowrap;text-align:left;color:#f5f5f5">Requirements</div>
+<div class="t fn7 " style="left:3.7500rem;top:22.5000rem;width:7.5625rem;height:1.1875rem;font-size:1rem;line-height:1.1875rem;white-space:nowrap;text-align:left;color:#f5f5f5">DESIGN SPEC</div>
+<div class="r" style="left:3.7500rem;top:24.5000rem;width:27rem;height:0.0625rem;background:#f5f5f5"></div>
+<div class="t fn7 " style="left:3.7500rem;top:26rem;width:7.3125rem;height:1.1875rem;font-size:1rem;line-height:1.1875rem;white-space:nowrap;text-align:left;color:#f5f5f5">외형 목표 사이즈</div>
+<div class="t fn4 " style="left:3.7500rem;top:27.6250rem;width:27.3750rem;height:1.8125rem;font-size:1.5000rem;line-height:1.8125rem;white-space:nowrap;text-align:left;color:#bdbdbd">200 × 150 × 150 mm</div>
+<div class="t fn7 " style="left:3.7500rem;top:31.7500rem;width:2.2500rem;height:1.1875rem;font-size:1rem;line-height:1.1875rem;white-space:nowrap;text-align:left;color:#f5f5f5">중량</div>
+<div class="t fn4 " style="left:3.7500rem;top:33.3750rem;width:27.3750rem;height:1.8125rem;font-size:1.5000rem;line-height:1.8125rem;white-space:nowrap;text-align:left;color:#bdbdbd">T.B.D.</div>
+<div class="t fn7 " style="left:3.7500rem;top:37.5000rem;width:2.2500rem;height:1.1875rem;font-size:1rem;line-height:1.1875rem;white-space:nowrap;text-align:left;color:#f5f5f5">재질</div>
+<div class="t fn4 " style="left:3.7500rem;top:39.1250rem;width:27.3750rem;height:1.8125rem;font-size:1.5000rem;line-height:1.8125rem;white-space:nowrap;text-align:left;color:#bdbdbd">PLA</div>
+<div class="t fn7 " style="left:3.7500rem;top:43.2500rem;width:4.3125rem;height:1.1875rem;font-size:1rem;line-height:1.1875rem;white-space:nowrap;text-align:left;color:#f5f5f5">양산 수량</div>
+<div class="t fn4 " style="left:3.7500rem;top:44.8750rem;width:27.3750rem;height:1.8125rem;font-size:1.5000rem;line-height:1.8125rem;white-space:nowrap;text-align:left;color:#bdbdbd">100,000대 / 년</div>
+<div class="t fn7 " style="left:3.7500rem;top:49rem;width:7.1875rem;height:1.1875rem;font-size:1rem;line-height:1.1875rem;white-space:nowrap;text-align:left;color:#f5f5f5">사출 · 금형 구배</div>
+<div class="t fn4 " style="left:3.7500rem;top:50.6250rem;width:27.3750rem;height:1.8125rem;font-size:1.5000rem;line-height:1.8125rem;white-space:nowrap;text-align:left;color:#bdbdbd">최소 1°</div>
+<div class="t fn7 " style="left:3.7500rem;top:54.7500rem;width:4.3125rem;height:1.1875rem;font-size:1rem;line-height:1.1875rem;white-space:nowrap;text-align:left;color:#f5f5f5">설계 두께</div>
+<div class="t fn4 " style="left:3.7500rem;top:56.3750rem;width:27.3750rem;height:1.8125rem;font-size:1.5000rem;line-height:1.8125rem;white-space:nowrap;text-align:left;color:#bdbdbd">3T</div>
+<div class="t fn7 " style="left:32.2500rem;top:22.5000rem;width:7.4375rem;height:1.1875rem;font-size:1rem;line-height:1.1875rem;white-space:nowrap;text-align:left;color:#f5f5f5">MECHANICAL</div>
+<div class="r" style="left:32.2500rem;top:24.5000rem;width:27rem;height:0.0625rem;background:#f5f5f5"></div>
+<div class="t fn7 " style="left:32.2500rem;top:26rem;width:6.3750rem;height:1.1875rem;font-size:1rem;line-height:1.1875rem;white-space:nowrap;text-align:left;color:#f5f5f5">금형 구조 반영</div>
+<div class="t fn4 " style="left:32.2500rem;top:27.6250rem;width:27.3750rem;height:1.8125rem;font-size:1.5000rem;line-height:1.8125rem;white-space:nowrap;text-align:left;color:#bdbdbd">대량 양산 가능한 금형</div>
+<div class="t fn7 " style="left:32.2500rem;top:31.7500rem;width:2.2500rem;height:1.1875rem;font-size:1rem;line-height:1.1875rem;white-space:nowrap;text-align:left;color:#f5f5f5">구배</div>
+<div class="t fn4 " style="left:32.2500rem;top:33.3750rem;width:27.3750rem;height:1.8125rem;font-size:1.5000rem;line-height:1.8125rem;white-space:nowrap;text-align:left;color:#bdbdbd">1° 이상</div>
+<div class="t fn7 " style="left:32.2500rem;top:37.5000rem;width:2.2500rem;height:1.1875rem;font-size:1rem;line-height:1.1875rem;white-space:nowrap;text-align:left;color:#f5f5f5">두께</div>
+<div class="t fn4 " style="left:32.2500rem;top:39.1250rem;width:27.3750rem;height:1.8125rem;font-size:1.5000rem;line-height:1.8125rem;white-space:nowrap;text-align:left;color:#bdbdbd">3T</div>
+<div class="t fn7 " style="left:32.2500rem;top:43.2500rem;width:4.3125rem;height:1.1875rem;font-size:1rem;line-height:1.1875rem;white-space:nowrap;text-align:left;color:#f5f5f5">원가 절감</div>
+<div class="t fn4 " style="left:32.2500rem;top:44.8750rem;width:27.3750rem;height:1.8125rem;font-size:1.5000rem;line-height:1.8125rem;white-space:nowrap;text-align:left;color:#bdbdbd">사이즈 · H/W 절감</div>
+<div class="t fn7 " style="left:32.2500rem;top:49rem;width:6.6250rem;height:1.1875rem;font-size:1rem;line-height:1.1875rem;white-space:nowrap;text-align:left;color:#f5f5f5">외관 H/W 노출</div>
+<div class="t fn4 " style="left:32.2500rem;top:50.6250rem;width:27.3750rem;height:1.8125rem;font-size:1.5000rem;line-height:1.8125rem;white-space:nowrap;text-align:left;color:#bdbdbd">나사 비노출</div>
+<div class="t fn7 " style="left:32.2500rem;top:54.7500rem;width:5.2500rem;height:1.1875rem;font-size:1rem;line-height:1.1875rem;white-space:nowrap;text-align:left;color:#f5f5f5">대일정 준수</div>
+<div class="t fn4 " style="left:32.2500rem;top:56.3750rem;width:27.3750rem;height:1.8125rem;font-size:1.5000rem;line-height:1.8125rem;white-space:nowrap;text-align:left;color:#bdbdbd">11.02 ~ 12월</div>
+<div class="t fn7 " style="left:60.7500rem;top:22.5000rem;width:6.9375rem;height:1.1875rem;font-size:1rem;line-height:1.1875rem;white-space:nowrap;text-align:left;color:#f5f5f5">RELIABILITY</div>
+<div class="r" style="left:60.7500rem;top:24.5000rem;width:27rem;height:0.0625rem;background:#f5f5f5"></div>
+<div class="t fn7 " style="left:60.7500rem;top:26rem;width:5.1250rem;height:1.1875rem;font-size:1rem;line-height:1.1875rem;white-space:nowrap;text-align:left;color:#f5f5f5">방진 · 방수</div>
+<div class="t fn4 " style="left:60.7500rem;top:27.6250rem;width:27.3750rem;height:1.8125rem;font-size:1.5000rem;line-height:1.8125rem;white-space:nowrap;text-align:left;color:#bdbdbd">IP65</div>
+<div class="t fn7 " style="left:60.7500rem;top:31.7500rem;width:5.1250rem;height:1.1875rem;font-size:1rem;line-height:1.1875rem;white-space:nowrap;text-align:left;color:#f5f5f5">잡음 · 이음</div>
+<div class="t fn4 " style="left:60.7500rem;top:33.3750rem;width:27.3750rem;height:1.8125rem;font-size:1.5000rem;line-height:1.8125rem;white-space:nowrap;text-align:left;color:#bdbdbd">규격 만족</div>
+<div class="t fn7 " style="left:60.7500rem;top:37.5000rem;width:2.2500rem;height:1.1875rem;font-size:1rem;line-height:1.1875rem;white-space:nowrap;text-align:left;color:#f5f5f5">낙하</div>
+<div class="t fn4 " style="left:60.7500rem;top:39.1250rem;width:27.3750rem;height:1.8125rem;font-size:1.5000rem;line-height:1.8125rem;white-space:nowrap;text-align:left;color:#bdbdbd">1 m 낙하 시 파손 없음</div>
+<div class="t fn7 " style="left:60.7500rem;top:43.2500rem;width:4.3125rem;height:1.1875rem;font-size:1rem;line-height:1.1875rem;white-space:nowrap;text-align:left;color:#f5f5f5">라인 이탈</div>
+<div class="t fn4 " style="left:60.7500rem;top:44.8750rem;width:27.3750rem;height:1.8125rem;font-size:1.5000rem;line-height:1.8125rem;white-space:nowrap;text-align:left;color:#bdbdbd">이탈 없음</div>
+<div class="t fn7 " style="left:60.7500rem;top:49rem;width:3rem;height:1.1875rem;font-size:1rem;line-height:1.1875rem;white-space:nowrap;text-align:left;color:#f5f5f5">E.S.D</div>
+<div class="t fn4 " style="left:60.7500rem;top:50.6250rem;width:27.3750rem;height:1.8125rem;font-size:1.5000rem;line-height:1.8125rem;white-space:nowrap;text-align:left;color:#bdbdbd">정전기 없음</div>
+<div class="t fn7 " style="left:60.7500rem;top:54.7500rem;width:3.1875rem;height:1.1875rem;font-size:1rem;line-height:1.1875rem;white-space:nowrap;text-align:left;color:#f5f5f5">대하중</div>
+<div class="t fn4 " style="left:60.7500rem;top:56.3750rem;width:27.3750rem;height:1.8125rem;font-size:1.5000rem;line-height:1.8125rem;white-space:nowrap;text-align:left;color:#bdbdbd">200 N 파손 없음</div>
+<div class="t fn7 " style="left:89.2500rem;top:22.5000rem;width:5.6875rem;height:1.1875rem;font-size:1rem;line-height:1.1875rem;white-space:nowrap;text-align:left;color:#f5f5f5">MATERIAL</div>
+<div class="r" style="left:89.2500rem;top:24.5000rem;width:27rem;height:0.0625rem;background:#f5f5f5"></div>
+<div class="t fn7 " style="left:89.2500rem;top:26rem;width:4.0625rem;height:1.1875rem;font-size:1rem;line-height:1.1875rem;white-space:nowrap;text-align:left;color:#f5f5f5">표면처리</div>
+<div class="t fn4 " style="left:89.2500rem;top:27.6250rem;width:27.3750rem;height:1.8125rem;font-size:1.5000rem;line-height:1.8125rem;white-space:nowrap;text-align:left;color:#bdbdbd">전기 아연 · 아연합금 도금</div>
+<div class="t fn7 " style="left:89.2500rem;top:31.7500rem;width:7.0625rem;height:1.1875rem;font-size:1rem;line-height:1.1875rem;white-space:nowrap;text-align:left;color:#f5f5f5">플라스틱 성형품</div>
+<div class="t fn4 " style="left:89.2500rem;top:33.3750rem;width:27.3750rem;height:1.8125rem;font-size:1.5000rem;line-height:1.8125rem;white-space:nowrap;text-align:left;color:#bdbdbd">MS 적용 검토</div>
+<div class="t fn7 " style="left:89.2500rem;top:37.5000rem;width:4.3125rem;height:1.1875rem;font-size:1rem;line-height:1.1875rem;white-space:nowrap;text-align:left;color:#f5f5f5">재질 표기</div>
+<div class="t fn4 " style="left:89.2500rem;top:39.1250rem;width:27.3750rem;height:1.8125rem;font-size:1.5000rem;line-height:1.8125rem;white-space:nowrap;text-align:left;color:#bdbdbd">외관 제외 보이는 부위</div>
+<div class="t fn7 " style="left:89.2500rem;top:44.7500rem;width:5.4375rem;height:1.1875rem;font-size:1rem;line-height:1.1875rem;white-space:nowrap;text-align:left;color:#f5f5f5">ANALYSIS</div>
+<div class="r" style="left:89.2500rem;top:46.7500rem;width:27rem;height:0.0625rem;background:#f5f5f5"></div>
+<div class="t fn7 " style="left:89.2500rem;top:48.2500rem;width:6.1250rem;height:1.1875rem;font-size:1rem;line-height:1.1875rem;white-space:nowrap;text-align:left;color:#f5f5f5">트레이 정하중</div>
+<div class="t fn4 " style="left:89.2500rem;top:49.8750rem;width:27.3750rem;height:1.8125rem;font-size:1.5000rem;line-height:1.8125rem;white-space:nowrap;text-align:left;color:#bdbdbd">200 N · 탄성 영역 내</div>
+<div class="t fn7 " style="left:89.2500rem;top:54rem;width:3.1875rem;height:1.1875rem;font-size:1rem;line-height:1.1875rem;white-space:nowrap;text-align:left;color:#f5f5f5">변위량</div>
+<div class="t fn4 " style="left:89.2500rem;top:55.6250rem;width:27.3750rem;height:1.8125rem;font-size:1.5000rem;line-height:1.8125rem;white-space:nowrap;text-align:left;color:#bdbdbd">200 N · 3 mm 이내</div>
+</div></section>
+<section id="molding" class="sl " data-ch="design" aria-label="Design for Molding"><div class="fr">
+<div class="t fi6 " style="left:3.7500rem;top:7.5000rem;width:36.8750rem;height:4.8125rem;font-size:4rem;line-height:4.8125rem;white-space:nowrap;text-align:left;color:#f5f5f5">Design for Molding</div><button type="button" class="mtab fn5 on" data-p="draft" style="left:3.7500rem;top:15.6250rem;width:2.6875rem;height:1.5000rem;font-size:1.2500rem;line-height:1.5000rem">구배</button><button type="button" class="mtab fn5" data-p="thick" style="left:9.0625rem;top:15.6250rem;width:5.3125rem;height:1.5000rem;font-size:1.2500rem;line-height:1.5000rem">균일 두께</button><button type="button" class="mtab fn5" data-p="under" style="left:17rem;top:15.6250rem;width:6.4375rem;height:1.5000rem;font-size:1.2500rem;line-height:1.5000rem">언더컷 제거</button><button type="button" class="mtab fn5" data-p="part" style="left:26.0625rem;top:15.6250rem;width:7.5625rem;height:1.5000rem;font-size:1.2500rem;line-height:1.5000rem">파팅라인 분할</button><div class="mbar" style="left:3.7500rem;top:18rem;width:2.6875rem;height:0.1250rem"></div>
+<div class="pane on" data-p="draft"><div class="img contain white" style="left:3.7500rem;top:20.6250rem;width:55.5000rem;height:34.3750rem"><img src="img/mold_draft_amr.webp" alt="AMR 구배" loading="lazy"></div><div class="img contain white" style="left:60.7500rem;top:20.6250rem;width:55.5000rem;height:34.3750rem"><img src="img/mold_draft_agv.webp" alt="AGV 구배" loading="lazy"></div><div class="t fn4" style="left:3.7500rem;top:56.6250rem;font-size:1rem;line-height:1.1875rem;white-space:nowrap;color:#808080">AMR · 구배</div><div class="t fn4" style="left:60.7500rem;top:56.6250rem;font-size:1rem;line-height:1.1875rem;white-space:nowrap;color:#808080">AGV · 구배</div><div class="t fn4" style="left:2.9375rem;top:60.5000rem;width:74.5000rem;font-size:1.2500rem;line-height:2rem;white-space:nowrap;color:#bdbdbd">금형에서 빠지지 않던 수직 벽에 1° 구배를 줬습니다.</div></div>
+<div class="pane" data-p="thick"><div class="img contain white" style="left:3.7500rem;top:20.6250rem;width:55.5000rem;height:34.3750rem"><img src="img/mold_thick_a.webp" alt="AMR 패싯 모서리" loading="lazy"></div><div class="img contain white" style="left:60.7500rem;top:20.6250rem;width:55.5000rem;height:34.3750rem"><img src="img/mold_thick_b.webp" alt="베이스 단면" loading="lazy"></div><div class="t fn4" style="left:3.7500rem;top:56.6250rem;font-size:1rem;line-height:1.1875rem;white-space:nowrap;color:#808080">AMR · 패싯 모서리</div><div class="t fn4" style="left:60.7500rem;top:56.6250rem;font-size:1rem;line-height:1.1875rem;white-space:nowrap;color:#808080">베이스 · 단면</div></div>
+<div class="pane" data-p="under"><div class="ph " style="left:3.7500rem;top:20.6250rem;width:112.5000rem;height:34.3750rem"><span>언더컷 제거 · 이미지 준비 중</span></div></div>
+<div class="pane" data-p="part"><div class="img contain white" style="left:3.7500rem;top:20.6250rem;width:112.5000rem;height:34.3750rem"><img src="img/mold_parting.webp" alt="AMR 파팅라인 분할" loading="lazy"></div><div class="t fn4" style="left:3.7500rem;top:56.6250rem;font-size:1rem;line-height:1.1875rem;white-space:nowrap;color:#808080">AMR · 파팅라인 분할</div></div>
+</div></section>
+<section id="assembly" class="sl " data-ch="design" aria-label="Assembly"><div class="fr">
+<div class="t fi6 " style="left:3.7500rem;top:7.5000rem;width:23.7500rem;height:4.8125rem;font-size:4rem;line-height:4.8125rem;white-space:nowrap;text-align:left;color:#f5f5f5">Assembly</div>
+<div class="t fn5 " style="left:3.7500rem;top:51.1250rem;width:27.3750rem;height:1.5000rem;font-size:1.2500rem;line-height:1.5000rem;white-space:nowrap;text-align:left;color:#bdbdbd">모든 체결은 외형을 해치지 않는 안쪽에서</div>
+<div class="stage" data-viewer="assembly" style="left:32.2500rem;top:7.5000rem;width:84rem;height:45.1250rem"><div class="loading">loading 3D…</div></div>
+<button type="button" class="ph asmp" data-i="0" style="left:32.2500rem;top:54.3750rem;width:15.5000rem;height:8.1250rem"><span>베이스</span></button>
+<button type="button" class="ph asmp" data-i="1" style="left:49.3750rem;top:54.3750rem;width:15.5000rem;height:8.1250rem"><span>전장</span></button>
+<button type="button" class="ph asmp" data-i="2" style="left:66.5000rem;top:54.3750rem;width:15.5000rem;height:8.1250rem"><span>바디</span></button>
+<button type="button" class="ph asmp" data-i="3" style="left:83.6250rem;top:54.3750rem;width:15.5000rem;height:8.1250rem"><span>뚜껑</span></button>
+<button type="button" class="ph asmp" data-i="4" style="left:100.7500rem;top:54.3750rem;width:15.5000rem;height:8.1250rem"><span>상판</span></button>
+<div class="tg" data-g="" style="left:100.8125rem;top:9.4375rem;width:13.6250rem;height:2.3125rem"><button type="button" class="sg" data-v="assemble" style="width:7.1250rem">Assemble</button><button type="button" class="sg on" data-v="explode" style="width:6.3750rem">Explode</button></div><button type="button" class="step fn4 on" style="left:5.0625rem;top:32.3750rem;height:1.8125rem;font-size:1.5000rem;line-height:1.8125rem">베이스</button><button type="button" class="step fn4" style="left:5.0625rem;top:35.6250rem;height:1.8125rem;font-size:1.5000rem;line-height:1.8125rem">전장</button><button type="button" class="step fn4" style="left:5.0625rem;top:38.8750rem;height:1.8125rem;font-size:1.5000rem;line-height:1.8125rem">바디</button><button type="button" class="step fn4" style="left:5.0625rem;top:42.1250rem;height:1.8125rem;font-size:1.5000rem;line-height:1.8125rem">뚜껑</button><button type="button" class="step fn4" style="left:5.0625rem;top:45.3750rem;height:1.8125rem;font-size:1.5000rem;line-height:1.8125rem">상판</button><div class="stepbar" style="left:3.7500rem;top:32.7500rem;width:0.1875rem;height:1.7500rem"></div>
+</div></section>
+<section id="lift" class="sl " data-ch="design" aria-label="Lift Analysis"><div class="fr">
+<div class="t fi6 " style="left:3.7500rem;top:7.5000rem;width:25.8750rem;height:4.8125rem;font-size:4rem;line-height:4.8125rem;white-space:nowrap;text-align:left;color:#f5f5f5">Lift Analysis</div>
+<div class="stage" data-viewer="lift" style="left:3.7500rem;top:15.6250rem;width:55.5000rem;height:46.6875rem"><div class="loading">loading 3D…</div></div>
+<div class="ph res-ph" style="left:60.7500rem;top:15.6250rem;width:55.5000rem;height:37.1250rem"><span>Nastran 응력 결과 · 이미지 준비 중</span></div>
+<div class="tg" data-g="lift" style="left:44.8750rem;top:17.4375rem;width:12.7500rem;height:2.3125rem"><button type="button" class="sg" data-v="up" style="width:5.5625rem">Lift up</button><button type="button" class="sg on" data-v="down" style="width:7.0625rem">Lift down</button></div>
+<div class="tg" data-g="res" style="left:105.5625rem;top:17.3750rem;width:8.8750rem;height:2.3125rem"><button type="button" class="sg on" data-v="s" style="width:4.3750rem">응력</button><button type="button" class="sg" data-v="d" style="width:4.3750rem">변위</button></div>
+<div class="r" style="left:60.7500rem;top:55.8125rem;width:17.5000rem;height:0.0625rem;background:#383838"></div>
+<div class="t fi6 " style="left:60.7500rem;top:56.8125rem;width:9.2500rem;height:3.6250rem;font-size:3rem;line-height:3.6250rem;white-space:nowrap;text-align:left;color:#f5f5f5">200 N</div>
+<div class="t fn4 " style="left:60.7500rem;top:61.3125rem;width:17.8750rem;height:1.1875rem;font-size:1rem;line-height:1.1875rem;white-space:nowrap;text-align:left;color:#808080">하중 조건</div>
+<div class="r" style="left:79.7500rem;top:55.8125rem;width:17.5000rem;height:0.0625rem;background:#383838"></div>
+<div class="t fi6 " style="left:79.7500rem;top:56.8125rem;width:10.5000rem;height:3.6250rem;font-size:3rem;line-height:3.6250rem;white-space:nowrap;text-align:left;color:#f5f5f5">— MPa</div>
+<div class="t fn4 " style="left:79.7500rem;top:61.3125rem;width:17.8750rem;height:1.1875rem;font-size:1rem;line-height:1.1875rem;white-space:nowrap;text-align:left;color:#808080">최대 응력</div>
+<div class="r" style="left:98.7500rem;top:55.8125rem;width:17.5000rem;height:0.0625rem;background:#383838"></div>
+<div class="t fi6 " style="left:98.7500rem;top:56.8125rem;width:9.5625rem;height:3.6250rem;font-size:3rem;line-height:3.6250rem;white-space:nowrap;text-align:left;color:#f5f5f5">— mm</div>
+<div class="t fn4 " style="left:98.7500rem;top:61.3125rem;width:17.8750rem;height:1.1875rem;font-size:1rem;line-height:1.1875rem;white-space:nowrap;text-align:left;color:#808080">최대 변위 (기준 3 mm)</div>
+</div></section>
+<section id="gd" class="sl " data-ch="design" aria-label="Generative Design"><div class="fr">
+<div class="t fi6 " style="left:3.7500rem;top:7.5000rem;width:38.6875rem;height:4.8125rem;font-size:4rem;line-height:4.8125rem;white-space:nowrap;text-align:left;color:#f5f5f5">Generative Design</div>
+<div class="img contain white" style="left:3.7500rem;top:15.6250rem;width:55.5000rem;height:36.8750rem"><img src="img/gd_before.webp" alt="기존 모터 브라켓" loading="lazy"></div>
+<div class="img contain white" style="left:60.7500rem;top:15.6250rem;width:55.5000rem;height:36.8750rem"><img src="img/gd_after.webp" alt="Generative Design 결과" loading="lazy"></div>
+<div class="r" style="left:3.7500rem;top:55.8125rem;width:27rem;height:0.0625rem;background:#383838"></div>
+<div class="t fi6 " style="left:3.7500rem;top:56.8125rem;width:8.8125rem;height:3.6250rem;font-size:3rem;line-height:3.6250rem;white-space:nowrap;text-align:left;color:#f5f5f5">−35%</div>
+<div class="t fn4 " style="left:3.7500rem;top:61.3125rem;width:27.3750rem;height:1.1875rem;font-size:1rem;line-height:1.1875rem;white-space:nowrap;text-align:left;color:#808080">질량 · 0.017 → 0.011 kg</div>
+<div class="r" style="left:32.2500rem;top:55.8125rem;width:27rem;height:0.0625rem;background:#383838"></div>
+<div class="t fi6 " style="left:32.2500rem;top:56.8125rem;width:6.8750rem;height:3.6250rem;font-size:3rem;line-height:3.6250rem;white-space:nowrap;text-align:left;color:#f5f5f5">+8%</div>
+<div class="t fn4 " style="left:32.2500rem;top:61.3125rem;width:27.3750rem;height:1.1875rem;font-size:1rem;line-height:1.1875rem;white-space:nowrap;text-align:left;color:#808080">최대 응력 · 0.049 → 0.053 MPa</div>
+<div class="r" style="left:60.7500rem;top:55.8125rem;width:27rem;height:0.0625rem;background:#383838"></div>
+<div class="t fi6 " style="left:60.7500rem;top:56.8125rem;width:5.1250rem;height:3.6250rem;font-size:3rem;line-height:3.6250rem;white-space:nowrap;text-align:left;color:#f5f5f5">≥ 3</div>
+<div class="t fn4 " style="left:60.7500rem;top:61.3125rem;width:27.3750rem;height:1.1875rem;font-size:1rem;line-height:1.1875rem;white-space:nowrap;text-align:left;color:#808080">안전계수 목표 유지 · 최소 378.8</div>
+<div class="r" style="left:89.2500rem;top:55.8125rem;width:27rem;height:0.0625rem;background:#383838"></div>
+<div class="t fi6 " style="left:89.2500rem;top:56.8125rem;width:2.3750rem;height:3.6250rem;font-size:3rem;line-height:3.6250rem;white-space:nowrap;text-align:left;color:#f5f5f5">9</div>
+<div class="t fn4 " style="left:89.2500rem;top:61.3125rem;width:27.3750rem;height:1.1875rem;font-size:1rem;line-height:1.1875rem;white-space:nowrap;text-align:left;color:#808080">회 반복 · 수렴</div>
+</div></section>
+<section id="drawings" class="sl " data-ch="design" aria-label="Drawings &amp; BOM"><div class="fr">
+<div class="t fi6 " style="left:3.7500rem;top:7.5000rem;width:35.0625rem;height:4.8125rem;font-size:4rem;line-height:4.8125rem;white-space:nowrap;text-align:left;color:#f5f5f5">Drawings &amp; BOM</div>
+<button type="button" class="img contain white dw" data-dw="img/dwg_amr_explode.webp" data-t="AMR · 분해 조립도 (BOM 포함)" style="left:3.7500rem;top:15.6250rem;width:55.5000rem;height:46.8750rem"><img src="img/dwg_amr_explode.webp" alt="AMR · 분해 조립도 (BOM 포함)" loading="lazy"></button>
+<button type="button" class="img contain white dw" data-dw="img/dwg_amr_assy.webp" data-t="AMR · 총조립도" style="left:89.2500rem;top:15.6250rem;width:27rem;height:22.5625rem"><img src="img/dwg_amr_assy.webp" alt="AMR · 총조립도" loading="lazy"></button>
+<button type="button" class="img contain white dw" data-dw="img/dwg_agv_explode.webp" data-t="AGV · 분해 조립도 (BOM 포함)" style="left:60.7500rem;top:15.6250rem;width:27rem;height:22.5625rem"><img src="img/dwg_agv_explode.webp" alt="AGV · 분해 조립도 (BOM 포함)" loading="lazy"></button>
+<button type="button" class="img contain white dw" data-dw="img/dwg_agv_cover.webp" data-t="AGV · Cover ver10 단품도" style="left:60.7500rem;top:39.9375rem;width:27rem;height:22.5625rem"><img src="img/dwg_agv_cover.webp" alt="AGV · Cover ver10 단품도" loading="lazy"></button>
+<div class="r" style="left:89.2500rem;top:39.8125rem;width:27rem;height:22.6875rem;border:0.0625rem solid #f5f5f5"></div>
+<div class="t fn7 " style="left:90.7500rem;top:41.3125rem;width:2.8125rem;height:1.1875rem;font-size:1rem;line-height:1.1875rem;white-space:nowrap;text-align:left;color:#f5f5f5">BOM</div>
+<div class="t fi6 " style="left:90.7500rem;top:43.8125rem;width:6.9375rem;height:3.6250rem;font-size:3rem;line-height:3.6250rem;white-space:nowrap;text-align:left;color:#f5f5f5">— 종</div>
+<div class="t fn4 " style="left:90.7500rem;top:48.5625rem;width:5.5625rem;height:1.5000rem;font-size:1.2500rem;line-height:1.5000rem;white-space:nowrap;text-align:left;color:#bdbdbd">부품 — 개</div>
+</div></section>
+<section id="final" class="sl " data-ch="final" aria-label="Final"><div class="fr">
+<div class="stage" data-viewer="final" style="left:0rem;top:0rem;width:120rem;height:67.5000rem"><div class="loading">loading 3D…</div></div>
+<div class="r" style="left:0rem;top:41.2500rem;width:120rem;height:26.2500rem;background:rgba(10,10,10,0.75)"></div>
+<div class="t fi6 " style="left:3.7500rem;top:43.7500rem;width:23.3125rem;height:12.1250rem;font-size:10rem;line-height:12.1250rem;white-space:nowrap;text-align:left;color:#f5f5f5">Final</div>
+<div class="t fn5 " style="left:3.7500rem;top:56.2500rem;width:12.5000rem;height:2.3750rem;font-size:2rem;line-height:2.3750rem;white-space:nowrap;text-align:left;color:#bdbdbd">How to work</div>
+<div class="r" style="left:3.7500rem;top:60.7500rem;width:112.5000rem;height:0.0625rem;background:#383838"></div>
+<div class="prog" style="left:3.7500rem;top:60.7500rem;height:0.1250rem"></div>
+<button type="button" class="phase fn4 on" style="left:3.7500rem;top:61.7500rem;width:28.1250rem;height:1.5000rem;font-size:1.2500rem;line-height:1.5000rem">출발</button>
+<button type="button" class="phase fn4" style="left:31.8750rem;top:61.7500rem;width:28.1250rem;height:1.5000rem;font-size:1.2500rem;line-height:1.5000rem">경로 주행</button>
+<button type="button" class="phase fn4" style="left:60rem;top:61.7500rem;width:28.1250rem;height:1.5000rem;font-size:1.2500rem;line-height:1.5000rem">도킹</button>
+<button type="button" class="phase fn4" style="left:88.1250rem;top:61.7500rem;width:28.1250rem;height:1.5000rem;font-size:1.2500rem;line-height:1.5000rem">리프트 업</button>
+</div></section>
+<section id="production" class="sl " data-ch="final" aria-label="Toward Production"><div class="fr">
+<div class="t fi6 " style="left:3.7500rem;top:7.5000rem;width:39.6250rem;height:4.8125rem;font-size:4rem;line-height:4.8125rem;white-space:nowrap;text-align:left;color:#f5f5f5">Toward Production</div>
+<div class="tg" data-g="" style="left:3.7500rem;top:31.1250rem;width:11.3750rem;height:2.3125rem"><button type="button" class="sg on" data-v="250" style="width:5.6250rem">250 kg</button><button type="button" class="sg" data-v="600" style="width:5.6250rem">600 kg</button></div>
+<div class="r" style="left:3.7500rem;top:35.3125rem;width:46rem;height:0.0625rem;background:#383838"></div>
+<div class="t fn7 " style="left:3.7500rem;top:36.4375rem;width:2.2500rem;height:1.1875rem;font-size:1rem;line-height:1.1875rem;white-space:nowrap;text-align:left;color:#f5f5f5">크기</div>
+<div class="t fn4 " style="left:3.7500rem;top:38.1875rem;width:46.3750rem;height:1.8125rem;font-size:1.5000rem;line-height:1.8125rem;white-space:nowrap;text-align:left;color:#bdbdbd">840 × 576 × 264 mm</div>
+<div class="r" style="left:3.7500rem;top:41.3125rem;width:46rem;height:0.0625rem;background:#383838"></div>
+<div class="t fn7 " style="left:3.7500rem;top:42.4375rem;width:2.2500rem;height:1.1875rem;font-size:1rem;line-height:1.1875rem;white-space:nowrap;text-align:left;color:#f5f5f5">구동</div>
+<div class="t fn4 " style="left:3.7500rem;top:44.1875rem;width:46.3750rem;height:1.8125rem;font-size:1.5000rem;line-height:1.8125rem;white-space:nowrap;text-align:left;color:#bdbdbd">인휠 구동 모듈 × 2 + 캐스터 4</div>
+<div class="r" style="left:3.7500rem;top:47.3125rem;width:46rem;height:0.0625rem;background:#383838"></div>
+<div class="t fn7 " style="left:3.7500rem;top:48.4375rem;width:3.1875rem;height:1.1875rem;font-size:1rem;line-height:1.1875rem;white-space:nowrap;text-align:left;color:#f5f5f5">배터리</div>
+<div class="t fn4 " style="left:3.7500rem;top:50.1875rem;width:46.3750rem;height:1.8125rem;font-size:1.5000rem;line-height:1.8125rem;white-space:nowrap;text-align:left;color:#bdbdbd">48 V LFP · 약 1.9 kWh</div>
+<div class="r" style="left:3.7500rem;top:53.3125rem;width:46rem;height:0.0625rem;background:#383838"></div>
+<div class="t fn7 " style="left:3.7500rem;top:54.4375rem;width:4.3125rem;height:1.1875rem;font-size:1rem;line-height:1.1875rem;white-space:nowrap;text-align:left;color:#f5f5f5">상단 모듈</div>
+<div class="t fn4 " style="left:3.7500rem;top:56.1875rem;width:46.3750rem;height:1.8125rem;font-size:1.5000rem;line-height:1.8125rem;white-space:nowrap;text-align:left;color:#bdbdbd">리프트 · 견인 · 컨베이어 · 선반</div>
+<div class="ph " style="left:51.2500rem;top:7.5000rem;width:65rem;height:45.8750rem"><span>양산형 렌더 · 형태 확정 후 반영</span></div>
+<div class="ph " style="left:51.2500rem;top:55rem;width:15.1875rem;height:7.5000rem"><span>모듈 · 리프트</span></div>
+<div class="ph " style="left:67.9375rem;top:55rem;width:15.1875rem;height:7.5000rem"><span>모듈 · 견인</span></div>
+<div class="ph " style="left:84.5625rem;top:55rem;width:15.1875rem;height:7.5000rem"><span>모듈 · 컨베이어</span></div>
+<div class="ph " style="left:101.2500rem;top:55rem;width:15.1875rem;height:7.5000rem"><span>모듈 · 선반</span></div>
+</div></section>
+<section id="hw" class="sl " data-ch="control" aria-label="HW Architecture"><div class="fr">
+<div class="t fi6 " style="left:3.7500rem;top:7.5000rem;width:34.9375rem;height:4.8125rem;font-size:4rem;line-height:4.8125rem;white-space:nowrap;text-align:left;color:#f5f5f5">HW Architecture</div>
+<div class="dgw" style="left:3.7500rem;top:15.6250rem;width:74.5000rem;height:44.3750rem"><svg class="dg on" id="dgAMR" viewBox="0 0 1120 500" preserveAspectRatio="xMidYMid meet"></svg><svg class="dg" id="dgAGV" viewBox="0 0 1120 500" preserveAspectRatio="xMidYMid meet"></svg></div>
+<div class="t fn4 " style="left:6.4375rem;top:61.3750rem;width:2.2500rem;height:1.1875rem;font-size:1rem;line-height:1.1875rem;white-space:nowrap;text-align:left;color:#808080">전원</div>
+<div class="r" style="left:3.7500rem;top:62rem;width:1.7500rem;height:0.1875rem;background:#f5f5f5"></div>
+<div class="t fn4 " style="left:14.4375rem;top:61.3750rem;width:2.2500rem;height:1.1875rem;font-size:1rem;line-height:1.1875rem;white-space:nowrap;text-align:left;color:#808080">신호</div>
+<div class="r" style="left:11.7500rem;top:62rem;width:1.7500rem;height:0.0625rem;background:#f5f5f5"></div>
+<div class="t fn4 " style="left:22.5000rem;top:61.3750rem;width:2.2500rem;height:1.1875rem;font-size:1rem;line-height:1.1875rem;white-space:nowrap;text-align:left;color:#808080">무선</div>
+<div class="r" style="left:19.8125rem;top:62rem;width:1.7500rem;height:0.0625rem;background:#f5f5f5"></div>
+<div class="tg" data-g="" style="left:67.5625rem;top:17.2500rem;width:9.1875rem;height:2.3125rem"><button type="button" class="sg on" data-v="amr" style="width:4.6250rem">AMR</button><button type="button" class="sg" data-v="agv" style="width:4.4375rem">AGV</button></div><div class="part" data-k="com" style="left:79.7500rem;top:25rem;width:17.5000rem;height:3.7500rem"><i style="background:#f5f5f5"></i><b class="fn7">제어 PC</b><span class="fn4">미션 할당 · 모니터링</span></div><div class="part" data-k="amr" style="left:98.7500rem;top:25rem;width:17.5000rem;height:3.7500rem"><i style="background:#5c85ff"></i><b class="fn7">IMU · WT61C</b><span class="fn4">회전각 보정 · TTL → USB</span></div><div class="part" data-k="com" style="left:79.7500rem;top:30.8750rem;width:17.5000rem;height:3.7500rem"><i style="background:#f5f5f5"></i><b class="fn7">ESP32 · ESP32-CAM</b><span class="fn4">Wi-Fi 통신 브리지</span></div><div class="part" data-k="com" style="left:98.7500rem;top:30.8750rem;width:17.5000rem;height:3.7500rem"><i style="background:#f5f5f5"></i><b class="fn7">Bus Servo Adapter</b><span class="fn4">UART → 서보 TTL 버스</span></div><div class="part" data-k="amr" style="left:79.7500rem;top:36.7500rem;width:17.5000rem;height:3.7500rem"><i style="background:#5c85ff"></i><b class="fn7">SBC · Raspberry Pi 4</b><span class="fn4">지도 · 경로 계획</span></div><div class="part" data-k="com" style="left:98.7500rem;top:36.7500rem;width:17.5000rem;height:3.7500rem"><i style="background:#f5f5f5"></i><b class="fn7">구동 서보 · SCS215 × 2</b><span class="fn4">엔코더 · 차동 구동</span></div><div class="part" data-k="amr" style="left:79.7500rem;top:42.6250rem;width:17.5000rem;height:3.7500rem"><i style="background:#5c85ff"></i><b class="fn7">2D LiDAR · X4 PRO</b><span class="fn4">360° 거리 스캔 · USB</span></div><div class="part" data-k="com" style="left:98.7500rem;top:42.6250rem;width:17.5000rem;height:3.7500rem"><i style="background:#f5f5f5"></i><b class="fn7">배터리 · PDB</b><span class="fn4">12 V Li-ion · 퓨즈 · 분배</span></div><div class="part" data-k="agv" style="left:79.7500rem;top:48.5000rem;width:17.5000rem;height:3.7500rem"><i style="background:#ff6b29"></i><b class="fn7">IR 센서 × 3</b><span class="fn4">바닥 라인 위치 감지</span></div><div class="part" data-k="com" style="left:98.7500rem;top:48.5000rem;width:17.5000rem;height:3.7500rem"><i style="background:#f5f5f5"></i><b class="fn7">초음파 · HC-SR04</b><span class="fn4">근거리 장애물 · AMR 3 / AGV 2</span></div><div class="part" data-k="agv" style="left:79.7500rem;top:54.3750rem;width:17.5000rem;height:3.7500rem"><i style="background:#ff6b29"></i><b class="fn7">Arduino Uno</b><span class="fn4">센서 입력 · 라인 추종</span></div><div class="part" data-k="com" style="left:98.7500rem;top:54.3750rem;width:17.5000rem;height:3.7500rem"><i style="background:#f5f5f5"></i><b class="fn7">Lift 서보 · STS3215</b><span class="fn4">랙 &amp; 피니언</span></div>
+</div></section>
+<section id="integration" class="sl " data-ch="control" aria-label="System Integration"><div class="fr">
+<div class="t fi6 " style="left:3.7500rem;top:7.5000rem;width:39.8125rem;height:4.8125rem;font-size:4rem;line-height:4.8125rem;white-space:nowrap;text-align:left;color:#f5f5f5">System Integration</div>
+<div class="r" style="left:3.7500rem;top:25rem;width:27rem;height:8.7500rem;border:0.0625rem solid #f5f5f5"></div>
+<div class="t fn5 " style="left:5.2500rem;top:27.1250rem;width:22.5000rem;height:1.8125rem;font-size:1.5000rem;line-height:1.8125rem;white-space:nowrap;text-align:left;color:#f5f5f5">FMS</div>
+<div class="t fn4 " style="left:5.2500rem;top:29.6250rem;width:22.5000rem;height:1.1875rem;font-size:1rem;line-height:1.1875rem;white-space:nowrap;text-align:left;color:#808080">공장 운영 시스템</div>
+<svg class="ar" style="left:31.6875rem;top:28.9375rem;width:8.2500rem;height:0.8750rem" viewBox="0 0 132 14" preserveAspectRatio="none"><path d="M0 7.0 H131 M123 1 L131 7.0 L123 13" fill="none" stroke="#f5f5f5" stroke-width="1.5"/></svg>
+<div class="r" style="left:41.7500rem;top:25rem;width:36.5000rem;height:8.7500rem;border:0.0625rem solid #f5f5f5"></div>
+<div class="t fn5 " style="left:43.2500rem;top:27.1250rem;width:31.3750rem;height:1.8125rem;font-size:1.5000rem;line-height:1.8125rem;white-space:nowrap;text-align:left;color:#f5f5f5">관제 서버</div>
+<div class="t fn4 " style="left:43.2500rem;top:29.6250rem;width:31.3750rem;height:1.1875rem;font-size:1rem;line-height:1.1875rem;white-space:nowrap;text-align:left;color:#808080">미션 배정 · 교통 관제</div>
+<svg class="ar" style="left:78.3750rem;top:28.9375rem;width:1.2500rem;height:0.8750rem" viewBox="0 0 20 14" preserveAspectRatio="none"><path d="M0 7.0 H19 M11 1 L19 7.0 L11 13" fill="none" stroke="#f5f5f5" stroke-width="1.5"/></svg>
+<div class="r" style="left:79.7500rem;top:24.3750rem;width:36.5000rem;height:4.3750rem;border:0.0625rem solid #f5f5f5"></div>
+<div class="t fn5 " style="left:81.2500rem;top:25.4375rem;width:31.3750rem;height:1.8125rem;font-size:1.5000rem;line-height:1.8125rem;white-space:nowrap;text-align:left;color:#f5f5f5">AMR</div>
+<div class="r" style="left:79.7500rem;top:30rem;width:36.5000rem;height:4.3750rem;border:0.0625rem solid #f5f5f5"></div>
+<div class="t fn5 " style="left:81.2500rem;top:31.0625rem;width:31.3750rem;height:1.8125rem;font-size:1.5000rem;line-height:1.8125rem;white-space:nowrap;text-align:left;color:#f5f5f5">AGV</div>
+<div class="r" style="left:3.7500rem;top:40rem;width:36.5000rem;height:8.1250rem;border:0.0625rem solid #383838"></div>
+<div class="t fn5 " style="left:5.2500rem;top:41.8125rem;width:31.3750rem;height:1.8125rem;font-size:1.5000rem;line-height:1.8125rem;white-space:nowrap;text-align:left;color:#f5f5f5">물류 · 생산 시스템 연동</div>
+<div class="t fn4 " style="left:5.2500rem;top:44.3125rem;width:31.3750rem;height:1.1875rem;font-size:1rem;line-height:1.1875rem;white-space:nowrap;text-align:left;color:#808080">MES · WMS</div>
+<div class="r" style="left:41.7500rem;top:40rem;width:36.5000rem;height:8.1250rem;border:0.0625rem solid #383838"></div>
+<div class="t fn5 " style="left:43.2500rem;top:41.8125rem;width:31.3750rem;height:1.8125rem;font-size:1.5000rem;line-height:1.8125rem;white-space:nowrap;text-align:left;color:#f5f5f5">설비 인터페이스</div>
+<div class="t fn4 " style="left:43.2500rem;top:44.3125rem;width:31.3750rem;height:1.1875rem;font-size:1rem;line-height:1.1875rem;white-space:nowrap;text-align:left;color:#808080">컨베이어 · 리프트 · 충전 독</div>
+<div class="r" style="left:79.7500rem;top:40rem;width:36.5000rem;height:8.1250rem;border:0.0625rem solid #383838"></div>
+<div class="t fn5 " style="left:81.2500rem;top:41.8125rem;width:31.3750rem;height:1.8125rem;font-size:1.5000rem;line-height:1.8125rem;white-space:nowrap;text-align:left;color:#f5f5f5">안전 아키텍처</div>
+<div class="t fn4 " style="left:81.2500rem;top:44.3125rem;width:31.3750rem;height:1.1875rem;font-size:1rem;line-height:1.1875rem;white-space:nowrap;text-align:left;color:#808080">비상정지 + 안전 범퍼</div>
+<div class="t fn5 " style="left:3.7500rem;top:51.8750rem;width:17.3750rem;height:1.8125rem;font-size:1.5000rem;line-height:1.8125rem;white-space:nowrap;text-align:left;color:#f5f5f5">ISO 3691-4 안전 표준 대응</div>
+</div></section>
+<section id="control" class="sl " data-ch="control" aria-label="Control"><div class="fr">
+<div class="t fi6 " style="left:3.7500rem;top:7.5000rem;width:15.8750rem;height:4.8125rem;font-size:4rem;line-height:4.8125rem;white-space:nowrap;text-align:left;color:#f5f5f5">Control</div>
+<div class="ph " style="left:3.7500rem;top:15.6250rem;width:65rem;height:43.1250rem"><span>관제 UI · 맵 화면 녹화 (팀장 제공)</span></div>
+<div class="r" style="left:70.2500rem;top:21.2500rem;width:46rem;height:0.0625rem;background:#f5f5f5"></div>
+<div class="t fn7 " style="left:70.2500rem;top:22.5000rem;width:9rem;height:1.8125rem;font-size:1.5000rem;line-height:1.8125rem;white-space:nowrap;text-align:left;color:#f5f5f5">주행 알고리즘</div>
+<div class="r" style="left:70.2500rem;top:26rem;width:46rem;height:0.7500rem;background:#383838"></div>
+<div class="r" style="left:70.2500rem;top:28rem;width:46rem;height:0.7500rem;background:#383838"></div>
+<div class="r" style="left:70.2500rem;top:30rem;width:27.6250rem;height:0.7500rem;background:#383838"></div>
+<div class="r" style="left:70.2500rem;top:33.7500rem;width:46rem;height:0.0625rem;background:#f5f5f5"></div>
+<div class="t fn7 " style="left:70.2500rem;top:35rem;width:3.1875rem;height:1.8125rem;font-size:1.5000rem;line-height:1.8125rem;white-space:nowrap;text-align:left;color:#f5f5f5">통신</div>
+<div class="r" style="left:70.2500rem;top:38.5000rem;width:46rem;height:0.7500rem;background:#383838"></div>
+<div class="r" style="left:70.2500rem;top:40.5000rem;width:46rem;height:0.7500rem;background:#383838"></div>
+<div class="r" style="left:70.2500rem;top:42.5000rem;width:27.6250rem;height:0.7500rem;background:#383838"></div>
+<div class="r" style="left:70.2500rem;top:46.2500rem;width:46rem;height:0.0625rem;background:#f5f5f5"></div>
+<div class="t fn7 " style="left:70.2500rem;top:47.5000rem;width:6.2500rem;height:1.8125rem;font-size:1.5000rem;line-height:1.8125rem;white-space:nowrap;text-align:left;color:#f5f5f5">미션 로직</div>
+<div class="r" style="left:70.2500rem;top:51rem;width:46rem;height:0.7500rem;background:#383838"></div>
+<div class="r" style="left:70.2500rem;top:53rem;width:46rem;height:0.7500rem;background:#383838"></div>
+<div class="r" style="left:70.2500rem;top:55rem;width:27.6250rem;height:0.7500rem;background:#383838"></div>
+</div></section>
+<section id="qa" class="sl " data-ch="qa" aria-label="Q&amp;A"><div class="fr">
+<div class="t fi6 " style="left:3.7500rem;top:7.5000rem;width:22rem;height:12.1250rem;font-size:10rem;line-height:12.1250rem;white-space:nowrap;text-align:left;color:#f5f5f5">Q&amp;A</div>
+<div class="r" style="left:51.2500rem;top:19.6250rem;width:65rem;height:0.0625rem;background:#383838"></div>
+<div class="t fn5 " style="left:51.2500rem;top:21.3750rem;width:6.2500rem;height:1.8125rem;font-size:1.5000rem;line-height:1.8125rem;white-space:nowrap;text-align:left;color:#f5f5f5">질문 내용</div>
+<div class="t fi6 " style="left:115rem;top:21.3750rem;width:1.4375rem;height:1.8125rem;font-size:1.5000rem;line-height:1.8125rem;white-space:nowrap;text-align:left;color:#f5f5f5">−</div>
+<div class="t fn4 " style="left:51.2500rem;top:24.6250rem;width:55.8750rem;height:2rem;font-size:1.2500rem;line-height:2rem;white-space:nowrap;text-align:left;color:#bdbdbd">답변 2~3줄. 예상 질문은 팀이 정리해 채움.</div>
+<div class="r" style="left:51.2500rem;top:33.1250rem;width:65rem;height:0.0625rem;background:#383838"></div>
+<div class="t fn5 " style="left:51.2500rem;top:34.8750rem;width:6.2500rem;height:1.8125rem;font-size:1.5000rem;line-height:1.8125rem;white-space:nowrap;text-align:left;color:#bdbdbd">질문 내용</div>
+<div class="t fi6 " style="left:115rem;top:34.8750rem;width:1.4375rem;height:1.8125rem;font-size:1.5000rem;line-height:1.8125rem;white-space:nowrap;text-align:left;color:#f5f5f5">+</div>
+<div class="r" style="left:51.2500rem;top:39.1250rem;width:65rem;height:0.0625rem;background:#383838"></div>
+<div class="t fn5 " style="left:51.2500rem;top:40.8750rem;width:6.2500rem;height:1.8125rem;font-size:1.5000rem;line-height:1.8125rem;white-space:nowrap;text-align:left;color:#bdbdbd">질문 내용</div>
+<div class="t fi6 " style="left:115rem;top:40.8750rem;width:1.4375rem;height:1.8125rem;font-size:1.5000rem;line-height:1.8125rem;white-space:nowrap;text-align:left;color:#f5f5f5">+</div>
+<div class="r" style="left:51.2500rem;top:45.1250rem;width:65rem;height:0.0625rem;background:#383838"></div>
+<div class="t fn5 " style="left:51.2500rem;top:46.8750rem;width:6.2500rem;height:1.8125rem;font-size:1.5000rem;line-height:1.8125rem;white-space:nowrap;text-align:left;color:#bdbdbd">질문 내용</div>
+<div class="t fi6 " style="left:115rem;top:46.8750rem;width:1.4375rem;height:1.8125rem;font-size:1.5000rem;line-height:1.8125rem;white-space:nowrap;text-align:left;color:#f5f5f5">+</div>
+<div class="r" style="left:51.2500rem;top:51.1250rem;width:65rem;height:0.0625rem;background:#383838"></div>
+<div class="t fn5 " style="left:51.2500rem;top:52.8750rem;width:6.2500rem;height:1.8125rem;font-size:1.5000rem;line-height:1.8125rem;white-space:nowrap;text-align:left;color:#bdbdbd">질문 내용</div>
+<div class="t fi6 " style="left:115rem;top:52.8750rem;width:1.4375rem;height:1.8125rem;font-size:1.5000rem;line-height:1.8125rem;white-space:nowrap;text-align:left;color:#f5f5f5">+</div>
+<div class="t fg4 " style="left:3.7500rem;top:62.5000rem;width:41.7500rem;height:1.3125rem;font-size:1rem;line-height:1.3125rem;white-space:nowrap;text-align:left;color:#808080">GYUMIN LEE  ·  HEEWON KIM  ·  CHANHEE JO  ·  JUCHAN YOO  ·  KIHUN LEE</div>
+</div></section>
+
+</main>
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="도면 확대"><img alt=""><button type="button" class="x" aria-label="닫기">✕</button><button type="button" class="p" aria-label="이전">←</button><button type="button" class="n" aria-label="다음">→</button><div class="t"></div></div>
+<script src="hw.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>
