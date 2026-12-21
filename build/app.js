@@ -188,7 +188,7 @@ const V = {
   lift: { controls: true, dist: 1.0, az: 24, el: 20, target: [0, .08, 0], shadow: .55, env: .95, key: 2,
     setup: async v => { const a = await instance('amr'); v.scene.add(a.root); a.root.add(blob(a.size, .65)); v.a = a; v.lp = match(a, /^LIFT PLATE|^LIFT RACK/); v.h = 0; v.goal = 0; }, tick: liftTick }
 };
-const VI = {};
+const VI = {}; window.VI = VI;
 const vio = new IntersectionObserver(es => es.forEach(e => { const v = e.target._v; if (!v) return; if (e.isIntersecting) { if (!(v.host.closest('.half') && document.getElementById('robots').dataset.spec)) v.start(); } else v.stop(); }), { rootMargin: '5% 0px' });
 $$('[data-viewer]').forEach(h => { const o = V[h.dataset.viewer]; if (!o) return; const v = new Viewer(h, o); VI[h.dataset.viewer] = v; h._v = v; vio.observe(h); });
 
