@@ -11,6 +11,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/noto-sans-kr@5.1.0/700.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/geist-mono@5.1.0/400.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/geist-mono@5.1.0/500.css">
+<script>try{history.scrollRestoration="manual"}catch(e){}addEventListener("load",()=>scrollTo(0,0));scrollTo(0,0);</script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <style>
 /* 모든 좌표는 피그마 1920×1080 프레임 기준 (1rem = 16px @1920) */
@@ -41,7 +42,7 @@ a.t,button.t{pointer-events:auto}
 /* nav */
 #nav{position:fixed;left:0;top:0;width:120rem;height:5rem;z-index:50}
 #nav>*{position:absolute}
-#nav .brand{left:3.75rem;top:1.875rem;font:500 1rem/1.3125rem "Geist Mono",monospace}
+#nav .brand{cursor:pointer;left:3.75rem;top:1.875rem;font:500 1rem/1.3125rem "Geist Mono",monospace}
 #nav [data-go]{top:1.75rem;font:500 1rem/1.1875rem "Noto Sans KR",sans-serif;color:#808080;transition:color .2s}
 #nav [data-go].on,#nav [data-go]:hover{color:#f5f5f5}
 #nav #present{left:109.25rem;top:1.25rem;width:7rem;height:2.5rem;border:1px solid #f5f5f5;border-radius:1.25rem;text-align:center;font:500 1rem/2.375rem "Noto Sans KR",sans-serif}
@@ -180,7 +181,7 @@ a.t,button.t{pointer-events:auto}
   <div class="ctr"><span id="ic" class="fi6">000</span><span class="bar"><i></i></span><span class="lbl fg4">LOADING · 3D</span></div>
   <div class="tk fg4"><span>TEAM 3 · AMR AGV PROJECT</span><span>FINAL REVIEW — 2026.12.22</span></div></div>
 <nav id="nav" aria-label="챕터">
-  <div class="brand">AMR AGV</div>
+  <button type="button" class="brand" id="home" aria-label="첫 화면으로">AMR AGV</button>
   <button type="button" data-go="cover" data-ch="intro" style="left:47.5rem">Intro</button>
   <button type="button" data-go="team" data-ch="team" style="left:52.875rem">Team</button>
   <button type="button" data-go="requirements" data-ch="design" style="left:58.5rem">Design</button>
@@ -193,7 +194,7 @@ a.t,button.t{pointer-events:auto}
 <main>
 <section id="cover" class="sl " data-ch="intro" aria-label="Cover"><div class="fr">
 <div class="stage" data-viewer="coverDrive" style="left:0rem;top:0rem;width:120rem;height:67.5000rem"><div class="loading">loading 3D…</div></div>
-<div class="r" style="left:0rem;top:38.7500rem;width:120rem;height:28.7500rem;background:rgba(10,10,10,0.70)"></div>
+<div class="r" style="left:0rem;top:26.2500rem;width:120rem;height:41.2500rem;background:linear-gradient(to bottom,rgba(10,10,10,0) 0%,rgba(10,10,10,.55) 32%,rgba(10,10,10,.82) 62%,#0a0a0a 100%)"></div>
 <div class="t fi6 " style="left:3.7500rem;top:43.7500rem;width:47.1250rem;height:12.1250rem;font-size:10rem;line-height:12.1250rem;white-space:nowrap;text-align:left;color:#f5f5f5;--d:0.44s">AMR AGV</div>
 <div class="t fn5 " style="left:3.7500rem;top:56.2500rem;width:41.8750rem;height:2.3750rem;font-size:2rem;line-height:2.3750rem;white-space:nowrap;text-align:left;color:#bdbdbd;--d:0.54s">공장에서 정의한 미션을, 실제로 움직이는 로봇으로</div>
 <div class="t fg4 " style="left:3.7500rem;top:61.5000rem;width:69.3750rem;height:1.3125rem;font-size:1rem;line-height:1.3125rem;white-space:nowrap;text-align:left;color:#808080;--d:0.58s">TEAM 3  ·  AMR AGV PROJECT  ·  GYUMIN LEE  ·  HEEWON KIM  ·  CHANHEE JO  ·  JUCHAN YOO  ·  KIHUN LEE  ·  2026.12.22</div>
@@ -210,12 +211,12 @@ a.t,button.t{pointer-events:auto}
 <div class="r" style="left:29.2500rem;top:51.4375rem;width:11.2500rem;height:0.0625rem;background:#383838"></div>
 <div class="t fi6 " style="left:29.2500rem;top:52.4375rem;width:7rem;height:3.6250rem;font-size:3rem;line-height:3.6250rem;white-space:nowrap;text-align:left;color:#f5f5f5;--d:0.51s">45.5</div>
 <div class="t fn4 " style="left:29.2500rem;top:56.9375rem;width:11.6250rem;height:1.1875rem;font-size:1rem;line-height:1.1875rem;white-space:nowrap;text-align:left;color:#808080;--d:0.54s">물류 수요 (미션/h)</div>
-<div class="img cover bgimg" style="left:51.2500rem;top:7.5000rem;width:65rem;height:50.6250rem"><img src="img/factory_3d.webp" alt="디지털 팩토리 3D 뷰"><div class="spot"></div></div>
-<button type="button" class="pin amr" style="left:88.1875rem;top:21rem;width:2.5000rem;height:2.5000rem" aria-label="창고 → 생산 · AMR"><span class="pl fi6">+</span><span class="tip"><b class="fn7">창고 → 생산 · AMR</b><span class="fn4">창고 랙에서 꺼낸 키트를 ST1–ST4 라인에 서열 순서대로 공급합니다.</span></span></button>
+<div class="img contain bgimg" style="left:51.2500rem;top:7.5000rem;width:65rem;height:50.6250rem;background:#1d1e21"><img src="img/factory_top3d.webp" alt="디지털 팩토리 3D 탑뷰"><div class="spot"></div></div>
+<button type="button" class="pin amr" style="left:79.6250rem;top:27.2500rem;width:2.5000rem;height:2.5000rem" aria-label="창고 → 생산 · AMR"><span class="pl fi6">+</span><span class="tip"><b class="fn7">창고 → 생산 · AMR</b><span class="fn4">창고 랙에서 꺼낸 키트를 ST1–ST4 라인에 서열 순서대로 공급합니다.</span></span></button>
 
-<button type="button" class="pin amr" style="left:58.1875rem;top:18rem;width:2.5000rem;height:2.5000rem" aria-label="입고 → 창고 · AMR"><span class="pl fi6">+</span><span class="tip"><b class="fn7">입고 → 창고 · AMR</b><span class="fn4">트럭 Dock에서 받은 부품 팔레트를 서측 전용 통로로 창고에 옮깁니다.</span></span></button>
+<button type="button" class="pin amr" style="left:56.8750rem;top:36rem;width:2.5000rem;height:2.5000rem" aria-label="입고 → 창고 · AMR"><span class="pl fi6">+</span><span class="tip"><b class="fn7">입고 → 창고 · AMR</b><span class="fn4">트럭 Dock에서 받은 부품 팔레트를 서측 전용 통로로 창고에 옮깁니다.</span></span></button>
 
-<button type="button" class="pin agv l" style="left:109.5000rem;top:43rem;width:2.5000rem;height:2.5000rem" aria-label="완성품 → 출하 · AGV"><span class="pl fi6">+</span><span class="tip"><b class="fn7">완성품 → 출하 · AGV</b><span class="fn4">라인오프한 완성차를 검사 라인을 거쳐 출고 대기장으로 나릅니다.</span></span></button>
+<button type="button" class="pin agv l" style="left:103.7500rem;top:42.5000rem;width:2.5000rem;height:2.5000rem" aria-label="완성품 → 출하 · AGV"><span class="pl fi6">+</span><span class="tip"><b class="fn7">완성품 → 출하 · AGV</b><span class="fn4">라인오프한 완성차를 검사 라인을 거쳐 출고 대기장으로 나릅니다.</span></span></button>
 
 <a class="t fn5 link" href="https://escapeopal-droid.github.io/amr-agv/final/" target="_blank" rel="noopener" style="left:51.2500rem;top:59.7500rem;width:9.8750rem;height:1.1875rem;font-size:1rem;line-height:1.1875rem;white-space:nowrap;color:#f5f5f5">공정 설계 전체 보기  ↗</a>
 </div></section>
@@ -641,13 +642,15 @@ LiDAR · 초음파 고정부</div><div class="t fn4" style="left:95rem;top:51.50
 <button type="button" class="img contain white dw" data-dw="img/dwg_agv_explode.webp" data-t="AGV · 분해 조립도 (BOM 포함)" style="left:60.7500rem;top:15.6250rem;width:27rem;height:22.5625rem"><img src="img/dwg_agv_explode.webp" alt="AGV · 분해 조립도 (BOM 포함)" loading="lazy"></button>
 <button type="button" class="img contain white dw" data-dw="img/dwg_agv_cover.webp" data-t="AGV · Cover ver10 단품도" style="left:60.7500rem;top:39.9375rem;width:27rem;height:22.5625rem"><img src="img/dwg_agv_cover.webp" alt="AGV · Cover ver10 단품도" loading="lazy"></button>
 <div class="r" style="left:89.2500rem;top:39.8125rem;width:27rem;height:22.6875rem;border:0.0625rem solid #f5f5f5"></div>
-<div class="t fn7 " style="left:90.7500rem;top:41.3125rem;width:2.8125rem;height:1.1875rem;font-size:1rem;line-height:1.1875rem;white-space:nowrap;text-align:left;color:#f5f5f5;--d:0.42s">BOM</div>
-<div class="t fi6 " style="left:90.7500rem;top:43.8125rem;width:6.9375rem;height:3.6250rem;font-size:3rem;line-height:3.6250rem;white-space:nowrap;text-align:left;color:#f5f5f5;--d:0.44s">— 종</div>
-<div class="t fn4 " style="left:90.7500rem;top:48.5625rem;width:5.5625rem;height:1.5000rem;font-size:1.2500rem;line-height:1.5000rem;white-space:nowrap;text-align:left;color:#bdbdbd;--d:0.48s">부품 — 개</div>
+<div class="t fn7 " style="left:90.7500rem;top:41.3125rem;width:25.3750rem;height:1.1875rem;font-size:1rem;line-height:1.1875rem;white-space:nowrap;text-align:left;color:#f5f5f5;--d:0.42s">BOM · AGV ASSY</div>
+<div class="t fi6 " style="left:90.7500rem;top:43.8125rem;width:25.3750rem;height:3.6250rem;font-size:3rem;line-height:3.6250rem;white-space:nowrap;text-align:left;color:#f5f5f5;--d:0.44s">23 종</div>
+<div class="t fn4 " style="left:90.7500rem;top:48.5625rem;width:25.3750rem;height:1.5000rem;font-size:1.2500rem;line-height:1.5000rem;white-space:nowrap;text-align:left;color:#bdbdbd;--d:0.48s">부품 46 개 · 제작 11 · 구매 12</div><div class="t fn4" style="left:90.7500rem;top:51.8125rem;width:25rem;height:6.5000rem;font-size:1rem;line-height:1.6250rem;white-space:pre-wrap;word-break:keep-all;color:#808080;--d:0.50s">재질 ABS (구매품 제외) · 구배 1° 이상 · 두께 3T
+일반 공차 ISO 20457 TG6 · 3각법
+AMR 조립품 46 파트 · 베이스 6분할</div>
 </div></section>
 <section id="final" class="sl " data-ch="final" aria-label="Final"><div class="fr">
 <div class="stage" data-viewer="final" style="left:0rem;top:0rem;width:120rem;height:67.5000rem"><div class="loading">loading 3D…</div></div>
-<div class="r" style="left:0rem;top:41.2500rem;width:120rem;height:26.2500rem;background:rgba(10,10,10,0.75)"></div>
+<div class="r" style="left:0rem;top:28.7500rem;width:120rem;height:38.7500rem;background:linear-gradient(to bottom,rgba(10,10,10,0) 0%,rgba(10,10,10,.55) 32%,rgba(10,10,10,.82) 62%,#0a0a0a 100%)"></div>
 <div class="t fi6 " style="left:3.7500rem;top:43.7500rem;width:23.3125rem;height:12.1250rem;font-size:10rem;line-height:12.1250rem;white-space:nowrap;text-align:left;color:#f5f5f5;--d:0.44s">Final</div>
 <div class="t fn5 " style="left:3.7500rem;top:56.2500rem;width:12.5000rem;height:2.3750rem;font-size:2rem;line-height:2.3750rem;white-space:nowrap;text-align:left;color:#bdbdbd;--d:0.54s">How to work</div>
 <div class="r" style="left:3.7500rem;top:60.7500rem;width:112.5000rem;height:0.0625rem;background:#383838"></div>

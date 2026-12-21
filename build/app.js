@@ -307,3 +307,8 @@ new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting && e.inter
 
 /* ---------- present state ---------- */
 document.addEventListener('fullscreenchange', () => { const p = $('#present'), on = !!document.fullscreenElement; p.classList.toggle('on', on); p.textContent = on ? 'Exit' : 'Present'; });
+
+/* ---------- home ---------- */
+$('#home')?.addEventListener('click', () => $('#cover').scrollIntoView({ behavior: 'smooth' }));
+if (location.hash) history.replaceState(null, '', location.pathname);
+scrollTo(0, 0);
