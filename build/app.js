@@ -48,7 +48,8 @@ function prep(key, scene) {
   }
   return { root, size: box.getSize(new THREE.Vector3()) };
 }
-const getModel = key => base[key] ||= loader.loadAsync(`models/${key}.glb`).then(g => prep(key, g.scene));
+const LP = { amr: 0, agv: 0 };
+const getModel = key => base[key] ||= loader.loadAsync(`models/${key}.glb`, e => { if (e.total) LP[key] = e.loaded / e.total; }).then(g => { LP[key] = 1; return prep(key, g.scene); });
 async function instance(key) {
   const b = await getModel(key); const root = b.root.clone(true); const inner = root.children[0];
   const comps = {}; inner.children.forEach(c => { comps[nm(c.name)] = c; c.userData.p0 = c.position.clone(); });
@@ -271,3 +272,38 @@ addEventListener('keydown', e => {
   if (['ArrowUp', 'PageUp'].includes(e.key)) { e.preventDefault(); SECS[Math.max(cur() - 1, 0)].scrollIntoView(); }
 });
 $('#present').addEventListener('click', () => { try { if (!document.fullscreenElement) document.documentElement.requestFullscreen(); else document.exitFullscreen(); } catch (e) { } });
+
+/* ---------- intro loader ---------- */
+const intro = $('#intro');
+let introDone = false;
+function revealCover() { introDone = true; $('#cover').classList.add('in'); }
+(function runIntro() {
+  if (!intro) { revealCover(); return; }
+  const ic = $('#ic'), bar = $('.bar i', intro), t0 = performance.now();
+  Promise.all([getModel('amr'), getModel('agv')]).catch(() => {});
+  let shown = 0;
+  const step = now => {
+    const el = now - t0, real = (LP.amr + LP.agv) / 2;
+    const target = el > 9000 ? 100 : Math.min(real * 100, el / 16);
+    shown += (Math.max(target, shown) - shown) * .18; if (target >= 100 && shown > 96) shown = 100;
+    ic.textContent = String(Math.floor(shown)).padStart(3, '0'); bar.style.transform = `scaleX(${shown / 100})`;
+    if (shown < 100) return requestAnimationFrame(step);
+    setTimeout(() => { intro.classList.add('done'); setTimeout(() => { intro.classList.add('open'); setTimeout(revealCover, 350); setTimeout(() => intro.classList.add('gone'), 1300); }, 350); }, 200);
+  };
+  requestAnimationFrame(step);
+})();
+
+/* ---------- text reveal per section ---------- */
+$$('#gantt .r').forEach(r => { if (r.style.height.startsWith('0.875')) { r.classList.add('gb'); r.style.setProperty('--d', `${(.2 + (parseFloat(r.style.top) - 26) * .02).toFixed(2)}s`); } });
+$$('#gantt .ms').forEach(m => m.style.setProperty('--d', `${(.3 + (parseFloat(m.style.left) - 28) * .012).toFixed(2)}s`));
+const rv = new IntersectionObserver(es => es.forEach(e => { const sec = e.target; if (sec.id === 'cover' && !introDone) return; if (e.intersectionRatio >= .3) sec.classList.add('in'); else if (e.intersectionRatio === 0) sec.classList.remove('in'); }), { threshold: [0, .3] });
+SECS.forEach(s => rv.observe(s));
+
+/* ---------- Q&A accordion (하나만 열림, 진입 시 모두 접힘) ---------- */
+const QI = $$('#qa .qi');
+function qaSet(open) { QI.forEach(q => { const on = q === open; q.classList.toggle('open', on); $('.qq', q).setAttribute('aria-expanded', on); $('.qq i', q).textContent = on ? '−' : '+'; }); }
+QI.forEach(q => $('.qq', q).addEventListener('click', () => qaSet(q.classList.contains('open') ? null : q)));
+new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting && e.intersectionRatio < .2) qaSet(null); }), { threshold: [0, .1] }).observe($('#qa'));
+
+/* ---------- present state ---------- */
+document.addEventListener('fullscreenchange', () => { const p = $('#present'), on = !!document.fullscreenElement; p.classList.toggle('on', on); p.textContent = on ? 'Exit' : 'Present'; });
