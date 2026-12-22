@@ -215,19 +215,33 @@ function moldTick(v, dt, t) {
 const PMAT = (col) => { const r = col.r, g = col.g, b = col.b, mx = Math.max(r, g, b);
   if (r > .5 && g < .1) return M.red; if (r > .7 && g > .3 && b < .1) return M.orange || (M.orange = new THREE.MeshPhysicalMaterial({ color: 0xe07a12, roughness: .35, clearcoat: .5 }));
   if (mx > .85) return M.silver; if (mx > .5) return M.silverL; if (mx > .25) return M.dark; if (mx > .1) return M.dark; return M.black; };
-const pCache = {};
-const getProd = name => pCache[name] ||= loader.loadAsync(`models/prod/${name}.glb`).then(g => { const inner = g.scene; inner.rotation.set(-Math.PI / 2, 0, 0);
-  const root = new THREE.Group(); root.add(inner); root.updateMatrixWorld(true); const box = new THREE.Box3().setFromObject(root), c = box.getCenter(new THREE.Vector3()); inner.position.set(-c.x, -box.min.y, -c.z);
-  inner.traverse(o => { if (!o.isMesh) return; o.castShadow = o.receiveShadow = true; if (o.material?.color) o.material = PMAT(o.material.color); });
-  root.updateMatrixWorld(true); return { root, size: new THREE.Box3().setFromObject(root).getSize(new THREE.Vector3()) }; });
+const pRaw = {}, pOff = {}, pMod = {};
+const rawProd = name => pRaw[name] ||= loader.loadAsync(`models/prod/${name}.glb`).then(g => { const inner = g.scene; inner.rotation.set(-Math.PI / 2, 0, 0);
+  inner.traverse(o => { if (!o.isMesh) return; o.castShadow = o.receiveShadow = true; if (o.material?.color) o.material = PMAT(o.material.color); }); return inner; });
+// 같은 무게의 모든 모듈은 베이스(0번 파일) 기준으로 같은 원점 → 베이스 위치 고정
+async function prodModel(w, n) {
+  const key = `${w}_${n}`; if (pMod[key]) return pMod[key];
+  if (!pOff[w]) { const b0 = await rawProd(`p${w}_0`); const t = new THREE.Group(); const par = b0.parent; t.add(b0); t.updateMatrixWorld(true); const bx = new THREE.Box3().setFromObject(b0); pOff[w] = new THREE.Vector3((bx.min.x + bx.max.x) / 2, bx.min.y, (bx.min.z + bx.max.z) / 2); t.remove(b0); if (par) par.add(b0); }
+  const inner = await rawProd(`p${w}_${n}`); const root = new THREE.Group(); root.add(inner); inner.position.set(-pOff[w].x, -pOff[w].y, -pOff[w].z); root.updateMatrixWorld(true);
+  return pMod[key] = { root, size: new THREE.Box3().setFromObject(root).getSize(new THREE.Vector3()) };
+}
 const PNAME = [['0'], ['1d', '1u'], ['2'], ['3']];
 async function prodShow(v) {
-  const w = v.w || '250', m = v.mod || 0, key = w + ':' + m; v.key = key;
-  const objs = await Promise.all(PNAME[m].map(n => getProd(`p${w}_${n}`))); if (v.key !== key) return;
-  v.cur?.forEach(o => v.scene.remove(o.root)); v.cur = objs; objs.forEach((o, i) => { o.root.visible = i === 0; v.scene.add(o.root); });
-  if (!v.blob) { v.blob = blob(new THREE.Vector3(1.05, .3, .72), .55); v.scene.add(v.blob); }
-  const sz = objs.reduce((a, o) => a.max(o.size), new THREE.Vector3()); const r = Math.max(sz.x, sz.y * 1.15, sz.z) ;
-  v.view(v.o.az, v.o.el, r * 2.35 + .5, [0, sz.y * .42, 0]); v.lt = 0;
+  const w = v.w || '250', m = v.mod ?? -1, key = w + ':' + m; v.key = key;
+  const all = await Promise.all(PNAME.map(ns => Promise.all(ns.map(n => prodModel(w, n))))); if (v.key !== key) return;
+  v.cur?.forEach(o => v.scene.remove(o.root)); v.blobs?.forEach(b => v.scene.remove(b)); v.blobs = [];
+  const maxS = all.flat().reduce((a, o) => a.max(o.size), new THREE.Vector3());
+  if (m < 0) {
+    // 전체샷: 네 모듈을 나란히
+    const gap = maxS.x + .45; v.cur = all.map(g => g[0]);
+    v.cur.forEach((o, i) => { o.root.visible = true; o.root.position.set((i - 1.5) * gap, 0, 0); v.scene.add(o.root); const b = blob(o.size, .5); b.position.x = o.root.position.x; v.scene.add(b); v.blobs.push(b); });
+    v.view(76, 14, gap * 4 * 1.95 + .6, [0, maxS.y * .42, 0]);
+  } else {
+    v.cur = all[m]; v.cur.forEach((o, i) => { o.root.visible = i === 0; o.root.position.set(0, 0, 0); v.scene.add(o.root); });
+    const b = blob(all[0][0].size, .55); v.scene.add(b); v.blobs.push(b);
+    const r = Math.max(maxS.x, maxS.y * 1.15, maxS.z); v.view(v.o.az, v.o.el, r * 2.35 + .5, [0, maxS.y * .42, 0]);
+  }
+  v.lt = 0;
 }
 /* ---------- viewer defs ---------- */
 const V = {
@@ -244,7 +258,7 @@ const V = {
       const groups = [[], [], [], [], []]; for (const [k, c] of Object.entries(a.comps)) { let gi = 1; G.forEach((re, i) => { if (re && re.test(k)) gi = i; }); groups[gi].push(c); }
       v.groups = groups; groups.forEach(g => g.forEach(c => c.traverse(o => { if (o.isMesh) o.material = o.material.clone(); }))); v.p = 0; v.target = 5; }, tick: asmTick },
   mold: { fov: 20, dist: 1.9, az: 38, el: 26, shadow: .5, shadowBox: .8, env: 1, key: 2.2, setup: setupMold, tick: moldTick },
-  prod: { fov: 24, controls: true, dist: 3, az: 38, el: 20, shadow: .5, shadowBox: 1.6, env: 1, key: 2.2, setup: v => prodShow(v),
+  prod: { fov: 24, controls: true, dist: 3, az: 38, el: 20, shadow: .5, shadowBox: 3.4, env: 1, key: 2.2, setup: v => prodShow(v),
     tick: (v, dt) => { if (v.cur?.length === 2) { v.lt = (v.lt || 0) + dt; const up = (v.lt % 5) > 2.5; v.cur[0].root.visible = !up; v.cur[1].root.visible = up; } } },
   lift: { controls: true, dist: 1.0, az: 24, el: 20, target: [0, .08, 0], shadow: .55, env: .95, key: 2,
     setup: async v => { const a = await instance('amr'); v.scene.add(a.root); a.root.add(blob(a.size, .65)); v.a = a; v.lp = match(a, /^LIFT PLATE|^LIFT RACK/); v.h = 0; v.goal = 0; }, tick: liftTick }
@@ -377,5 +391,7 @@ if (location.hash) history.replaceState(null, '', location.pathname);
 scrollTo(0, 0);
 
 /* ---------- production UI ---------- */
-$$('#production .pmod').forEach(b => b.addEventListener('click', () => { const v = VI.prod; $$('#production .pmod').forEach(x => x.classList.toggle('on', x === b)); if (!v) return; v.mod = +b.dataset.m; if (v.renderer) prodShow(v); }));
+$$('#production .pmod').forEach(b => b.addEventListener('click', () => { const v = VI.prod; const m = +b.dataset.m; const back = b.classList.contains('on'); $$('#production .pmod').forEach(x => x.classList.toggle('on', !back && x === b)); if (!v) return; v.mod = back ? -1 : m; if (v.renderer) prodShow(v); }));
 $('#production .tg')?.addEventListener('tg', e => { const v = VI.prod; if (!v) return; v.w = e.detail; if (v.renderer) prodShow(v); });
+// 진입할 때마다 전체샷
+new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting && e.intersectionRatio < .2) { $$('#production .pmod').forEach(x => x.classList.remove('on')); const v = VI.prod; if (v) { v.mod = -1; if (v.renderer) prodShow(v); } } }), { threshold: [0, .1] }).observe($('#production'));
