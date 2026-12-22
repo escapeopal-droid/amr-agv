@@ -64,7 +64,7 @@ function floor(s, w = 14, d = 10, grid = true) {
   const f = new THREE.Mesh(new THREE.PlaneGeometry(w, d), new THREE.MeshStandardMaterial({ color: 0x1a1b1d, roughness: .92 })); f.rotation.x = -Math.PI / 2; f.receiveShadow = true; s.add(f);
   if (grid) { const g = new THREE.GridHelper(Math.max(w, d), Math.max(w, d) * 4, 0x2a2c30, 0x222326); g.position.y = .0005; s.add(g); }
 }
-function tape(pts, closed = true, col = 0xf2c230) { const c = new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(p.x, .002, p.isVector3 ? p.z : (p.y ?? p.z))), closed); const m = new THREE.Mesh(new THREE.TubeGeometry(c, Math.max(60, pts.length * 3), .018, 4, closed), new THREE.MeshStandardMaterial({ color: col, roughness: .6, emissive: 0x2a2000 })); m.scale.y = .08; return m; }
+function tape(pts, closed = true, col = 0xf2c230) { const c = new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(p.x, .002, p.isVector3 ? p.z : (p.y ?? p.z))), closed); const m = new THREE.Mesh(new THREE.TubeGeometry(c, Math.max(60, pts.length * 3), .018, 4, closed), new THREE.MeshStandardMaterial({ color: col, roughness: .6, emissive: col === 0x111111 ? 0 : 0x2a2000 })); m.scale.y = .08; return m; }
 
 /* ---------- viewer ---------- */
 class Viewer {
@@ -102,9 +102,16 @@ function roundedRect(x0, x1, z0, z1, r) {
 }
 async function setupDrive(v) {
   const s = v.scene; floor(s);
-  const agvPts = roundedRect(-1.15, 1.15, .42, 1.02, .26); s.add(tape(agvPts));
+  // 3 × 3 m 실습장: 타일 바닥 · 골판지 벽 · 검정 라인
+  const fl = new THREE.Mesh(new THREE.PlaneGeometry(3, 3), new THREE.MeshStandardMaterial({ color: 0x8c8f92, roughness: .9 })); fl.rotation.x = -Math.PI / 2; fl.position.y = .0006; fl.receiveShadow = true; s.add(fl);
+  const tg = new THREE.GridHelper(3, 5, 0x75787b, 0x75787b); tg.position.y = .0012; s.add(tg);
+  const wallM = new THREE.MeshStandardMaterial({ color: 0xb08a62, roughness: .95 }), clipM = new THREE.MeshStandardMaterial({ color: 0x111111, roughness: .6 });
+  const wall = (x, z, w, d) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, .3, d), wallM); m.position.set(x, .15, z); m.castShadow = m.receiveShadow = true; s.add(m); };
+  wall(0, -1.5, 3, .01); wall(0, 1.5, 3, .01); wall(-1.5, 0, .01, 3); wall(1.5, 0, .01, 3);
+  for (let i = 0; i <= 10; i++) { const a = -1.5 + i * .3; [[a, -1.5], [a, 1.5], [-1.5, a], [1.5, a]].forEach(([x, z]) => { const c = new THREE.Mesh(new THREE.BoxGeometry(.035, .035, .035), clipM); c.position.set(x, .018, z); s.add(c); }); }
+  const agvPts = roundedRect(-1.15, 1.15, -1.2, -.5, .25); s.add(tape(agvPts, true, 0x111111));
   const agvCurve = new THREE.CatmullRomCurve3(agvPts, true);
-  const route = new THREE.CatmullRomCurve3([[-1.55, -.15], [-1.0, -.95], [0, -1.2], [1.15, -.95], [1.75, -.2], [1.0, .25], [0, .05], [-.85, .2]].map(([x, z]) => new THREE.Vector3(x * .62, 0, z * .55 - .08)), true, 'centripetal');
+  const route = new THREE.CatmullRomCurve3([[-1.0, .15], [-.55, -.15], [.1, -.2], [.75, -.05], [1.08, .4], [.85, .95], [.1, 1.12], [-.75, .95]].map(([x, z]) => new THREE.Vector3(x, 0, z)), true, 'centripetal');
   const dl = new THREE.Line(new THREE.BufferGeometry().setFromPoints(route.getSpacedPoints(160).map(p => p.clone().setY(.003))), new THREE.LineDashedMaterial({ color: 0x5c85ff, dashSize: .06, gapSize: .06, transparent: true, opacity: .7 })); dl.computeLineDistances(); s.add(dl);
   const p0 = route.getPointAt(0), t0 = route.getTangentAt(0);
   const st = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.PlaneGeometry(.62, .5)), new THREE.LineBasicMaterial({ color: 0x5c85ff })); st.rotation.x = -Math.PI / 2; const sg = new THREE.Group(); sg.add(st); sg.position.set(p0.x, .003, p0.z); sg.rotation.y = yaw(t0); s.add(sg);
@@ -159,9 +166,17 @@ function robotTick(v, dt) {
 /* ---------- assembly / lift ---------- */
 function asmTick(v, dt) {
   if (!v.groups) return;
-  const sp = 1.15; if (v.p < v.target) v.p = Math.min(v.target, v.p + dt * sp); else if (v.p > v.target) v.p = Math.max(v.target, v.p - dt * sp * 1.6);
   const ease = t => 1 - Math.pow(1 - t, 3);
-  v.groups.forEach((g, i) => { const t = Math.max(0, Math.min(1, v.p - i)); const off = (1 - ease(t)) * (.22 + i * .03); g.forEach(c => { c.visible = t > .001; c.position.copy(c.userData.p0).addScaledVector(v.a.up, off); }); });
+  if (v.mode !== 'ex') {
+    // 페이지 진입: 아래부터 차곡차곡
+    const sp = 1.15; if (v.p < v.target) v.p = Math.min(v.target, v.p + dt * sp);
+    v.groups.forEach((g, i) => { const t = Math.max(0, Math.min(1, v.p - i)); const off = (1 - ease(t)) * (.22 + i * .03); g.forEach(c => { c.visible = t > .001; c.position.copy(c.userData.p0).addScaledVector(v.a.up, off); }); });
+  } else {
+    // 분해/조립: 가운데(바디)를 기준으로 위아래로 펼쳤다가 다시 중심으로
+    v.ex += (v.exT - v.ex) * Math.min(1, dt * 3.2);
+    v.groups.forEach((g, i) => { const off = (i - 2) * .075 * v.ex; g.forEach(c => { c.visible = true; c.position.copy(c.userData.p0).addScaledVector(v.a.up, off); }); });
+    return;
+  }
   const step = Math.max(0, Math.min(4, Math.ceil(v.p) - 1));
   if (step !== v.lastStep) { v.lastStep = step; setStep(step); }
 }
@@ -171,10 +186,53 @@ function setStep(i) {
 }
 const liftTick = (v, dt) => { if (!v.lp) return; v.h += (v.goal - v.h) * Math.min(1, dt * 3); v.lp.forEach(c => c.position.copy(c.userData.p0).addScaledVector(v.a.up, v.h * .03)); };
 
+
+/* ---------- molding: 언더컷 최소화 — 베이스만, 금형이 위아래로 빠짐 ---------- */
+async function setupMold(v) {
+  const a = await instance('amr'); v.scene.add(a.root);
+  const keep = Object.entries(a.comps).filter(([k]) => /^BASE 베이스/.test(k)).map(([, c]) => c);
+  Object.values(a.comps).forEach(c => { c.visible = keep.includes(c); });
+  a.root.updateMatrixWorld(true);
+  const bb = new THREE.Box3(); keep.forEach(c => bb.expandByObject(c)); const sz = bb.getSize(new THREE.Vector3()), c0 = bb.getCenter(new THREE.Vector3());
+  const steel = new THREE.MeshPhysicalMaterial({ color: 0x9aa3ad, metalness: .9, roughness: .28, transparent: true, opacity: .3, depthWrite: false, side: THREE.DoubleSide });
+  const edgeM = new THREE.LineBasicMaterial({ color: 0xcfd6de, transparent: true, opacity: .7 });
+  const mk = (h, y) => { const g = new THREE.BoxGeometry(sz.x * 1.18, h, sz.z * 1.22); const m = new THREE.Mesh(g, steel); const e = new THREE.LineSegments(new THREE.EdgesGeometry(g), edgeM); const grp = new THREE.Group(); grp.add(m, e); grp.position.set(c0.x, y, c0.z); v.scene.add(grp); return grp; };
+  const split = bb.max.y; // 파팅 면: 베이스 윗면
+  const lower = mk(sz.y + .04, split - (sz.y + .04) / 2), upper = mk(.05, split + .025);
+  const line = new THREE.Mesh(new THREE.PlaneGeometry(sz.x * 1.5, sz.z * 1.5), new THREE.MeshBasicMaterial({ color: 0x5c85ff, transparent: true, opacity: .12, side: THREE.DoubleSide, depthWrite: false })); line.rotation.x = -Math.PI / 2; line.position.set(c0.x, split, c0.z); v.scene.add(line);
+  v.m = { lower, upper, part: a.root, ly: lower.position.y, uy: upper.position.y, line };
+  v.view(v.o.az, v.o.el, v.o.dist, [c0.x, c0.y + .02, c0.z]);
+}
+function moldTick(v, dt, t) {
+  const m = v.m; if (!m) return; const T = 6, k = t % T;
+  const ease = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+  const open = k < 1 ? 0 : k < 2.4 ? ease((k - 1) / 1.4) : k < 4.4 ? 1 : k < 5.6 ? 1 - ease((k - 4.4) / 1.2) : 0;
+  m.upper.position.y = m.uy + open * .17; m.lower.position.y = m.ly - open * .13;
+  m.part.position.y = open * .012; m.line.material.opacity = .05 + .1 * (1 - open);
+}
+
+/* ---------- toward production: 250 / 600 kg × 모듈 4종 ---------- */
+const PMAT = (col) => { const r = col.r, g = col.g, b = col.b, mx = Math.max(r, g, b);
+  if (r > .5 && g < .1) return M.red; if (r > .7 && g > .3 && b < .1) return M.orange || (M.orange = new THREE.MeshPhysicalMaterial({ color: 0xe07a12, roughness: .35, clearcoat: .5 }));
+  if (mx > .85) return M.silver; if (mx > .5) return M.silverL; if (mx > .25) return M.dark; if (mx > .1) return M.dark; return M.black; };
+const pCache = {};
+const getProd = name => pCache[name] ||= loader.loadAsync(`models/prod/${name}.glb`).then(g => { const inner = g.scene; inner.rotation.set(-Math.PI / 2, 0, 0);
+  const root = new THREE.Group(); root.add(inner); root.updateMatrixWorld(true); const box = new THREE.Box3().setFromObject(root), c = box.getCenter(new THREE.Vector3()); inner.position.set(-c.x, -box.min.y, -c.z);
+  inner.traverse(o => { if (!o.isMesh) return; o.castShadow = o.receiveShadow = true; if (o.material?.color) o.material = PMAT(o.material.color); });
+  root.updateMatrixWorld(true); return { root, size: new THREE.Box3().setFromObject(root).getSize(new THREE.Vector3()) }; });
+const PNAME = [['0'], ['1d', '1u'], ['2'], ['3']];
+async function prodShow(v) {
+  const w = v.w || '250', m = v.mod || 0, key = w + ':' + m; v.key = key;
+  const objs = await Promise.all(PNAME[m].map(n => getProd(`p${w}_${n}`))); if (v.key !== key) return;
+  v.cur?.forEach(o => v.scene.remove(o.root)); v.cur = objs; objs.forEach((o, i) => { o.root.visible = i === 0; v.scene.add(o.root); });
+  if (!v.blob) { v.blob = blob(new THREE.Vector3(1.05, .3, .72), .55); v.scene.add(v.blob); }
+  const sz = objs.reduce((a, o) => a.max(o.size), new THREE.Vector3()); const r = Math.max(sz.x, sz.y * 1.15, sz.z) ;
+  v.view(v.o.az, v.o.el, r * 2.35 + .5, [0, sz.y * .42, 0]); v.lt = 0;
+}
 /* ---------- viewer defs ---------- */
 const V = {
   coverDrive: { fov: 28, dist: 4.7, az: 78, el: 30, target: [0, 0, .14], shift: [0, .12], shadow: .6, shadowBox: 3, env: .7, key: 2.4, exposure: 1.05, setup: setupDrive, tick: driveTick },
-  final: { fov: 30, controls: true, auto: .12, dist: 4.6, az: 76, el: 38, target: [0, 0, .14], shift: [0, .15], shadow: .6, shadowBox: 3, env: .7, key: 2.4, exposure: 1.05, setup: setupDrive,
+  final: { fov: 30, controls: true, auto: .12, dist: 6.6, az: 68, el: 40, target: [0, 0, 0], shift: [0, .14], shadow: .6, shadowBox: 2.2, env: .7, key: 2.4, exposure: 1.05, setup: setupDrive,
     tick: (v, dt) => { const t = driveTick(v, dt); if (t == null) return; let ph = 0; PH.forEach(([a, b], i) => { if (t >= a && t < b) ph = i; }); if (ph !== v.lastPh) { v.lastPh = ph; $$('#final .phase').forEach((b, i) => b.classList.toggle('on', i === ph)); } const pr = $('#final .prog'); if (pr) pr.style.width = `calc(${(t / v.f.T).toFixed(4)} * 112.5rem)`; } },
   robotAMR: { fov: 26, dist: 1.7, az: 32, el: 16, target: [0, .07, 0], shift: [0, .06], shadow: .5, shadowBox: 1.2, env: .9, key: 2, exposure: .35, setup: v => setupRobot(v, 'amr'), tick: robotTick },
   robotAGV: { fov: 26, dist: 1.7, az: 32, el: 16, target: [0, .07, 0], shift: [0, .06], shadow: .5, shadowBox: 1.2, env: .9, key: 2, exposure: .35, setup: v => setupRobot(v, 'agv'), tick: robotTick },
@@ -185,6 +243,9 @@ const V = {
       const G = [/^BASE 베이스|^BUMPER|^CASTER|^Base Assy|^모터브라켓|^부품114/, null, /^SHELL /, /^LID |^Push Latch/, /^LIFT PLATE|^LIFT RACK|^조립품2-1/];
       const groups = [[], [], [], [], []]; for (const [k, c] of Object.entries(a.comps)) { let gi = 1; G.forEach((re, i) => { if (re && re.test(k)) gi = i; }); groups[gi].push(c); }
       v.groups = groups; groups.forEach(g => g.forEach(c => c.traverse(o => { if (o.isMesh) o.material = o.material.clone(); }))); v.p = 0; v.target = 5; }, tick: asmTick },
+  mold: { fov: 20, dist: 1.9, az: 38, el: 26, shadow: .5, shadowBox: .8, env: 1, key: 2.2, setup: setupMold, tick: moldTick },
+  prod: { fov: 24, controls: true, dist: 3, az: 38, el: 20, shadow: .5, shadowBox: 1.6, env: 1, key: 2.2, setup: v => prodShow(v),
+    tick: (v, dt) => { if (v.cur?.length === 2) { v.lt = (v.lt || 0) + dt; const up = (v.lt % 5) > 2.5; v.cur[0].root.visible = !up; v.cur[1].root.visible = up; } } },
   lift: { controls: true, dist: 1.0, az: 24, el: 20, target: [0, .08, 0], shadow: .55, env: .95, key: 2,
     setup: async v => { const a = await instance('amr'); v.scene.add(a.root); a.root.add(blob(a.size, .65)); v.a = a; v.lp = match(a, /^LIFT PLATE|^LIFT RACK/); v.h = 0; v.goal = 0; }, tick: liftTick }
 };
@@ -211,8 +272,8 @@ $$('#robots [data-close]').forEach(b => b.addEventListener('click', closeSpec));
 // assembly
 const asm = () => VI.assembly;
 $$('#assembly .step').forEach((b, i) => b.addEventListener('click', () => { const v = asm(); if (!v?.groups) return; v.target = i + 1; }));
-$('#assembly .tg')?.addEventListener('tg', e => { const v = asm(); if (!v?.groups) return; if (e.detail === 'assemble') { v.p = 0; v.target = 5; } else v.target = 0; });
-new IntersectionObserver(es => es.forEach(e => { const v = asm(); if (e.isIntersecting && v?.groups) { v.p = 0; v.target = 5; $$('#assembly .sg').forEach(x => x.classList.toggle('on', x.dataset.v === 'assemble')); } }), { threshold: .6 }).observe($('#assembly'));
+$('#assembly .tg')?.addEventListener('tg', e => { const v = asm(); if (!v?.groups) return; if (v.mode !== 'ex') { v.mode = 'ex'; v.p = 5; v.ex = 0; } v.exT = e.detail === 'explode' ? 1 : 0; });
+new IntersectionObserver(es => es.forEach(e => { const v = asm(); if (e.isIntersecting && v?.groups) { v.mode = 'stack'; v.ex = 0; v.exT = 0; v.p = 0; v.target = 5; $$('#assembly .sg').forEach(x => x.classList.toggle('on', x.dataset.v === 'assemble')); } }), { threshold: .6 }).observe($('#assembly'));
 
 
 // assembly: 하단 부품 칸 클릭 → 그 부품만 남기고 나머지 투명
@@ -235,7 +296,7 @@ $$('#background .pin').forEach(p => {
 });
 // lift
 $('#lift .tg[data-g="lift"]')?.addEventListener('tg', e => { const v = VI.lift; if (v) v.goal = e.detail === 'up' ? 1 : 0; });
-$('#lift .tg[data-g="res"]')?.addEventListener('tg', e => { const p = $('#lift .res-ph'); if (p) p.textContent = e.detail === 's' ? 'Nastran 응력 결과 · 이미지 준비 중' : 'Nastran 변위 결과 · 이미지 준비 중'; });
+$('#lift .tg[data-g="res"]')?.addEventListener('tg', e => $$('#lift .res-img').forEach(r => r.classList.toggle('on', r.dataset.r === e.detail)));
 
 // final phases
 $$('#final .phase').forEach((b, i) => b.addEventListener('click', () => { const v = VI.final; if (v?.f) v.f.ft = PH[i][0] + .01; }));
@@ -248,7 +309,9 @@ $$('#molding .mtab').forEach(b => b.addEventListener('click', () => {
 }));
 
 // hw toggle
-$('#hw .tg')?.addEventListener('tg', e => { const k = e.detail; $('#dgAMR').classList.toggle('on', k === 'amr'); $('#dgAGV').classList.toggle('on', k === 'agv'); $$('#hw .part').forEach(p => p.classList.toggle('off', p.dataset.k !== 'com' && p.dataset.k !== k)); });
+$('#hw .tg')?.addEventListener('tg', e => { const k = e.detail; $('#dgAMR').classList.toggle('on', k === 'amr'); $('#dgAGV').classList.toggle('on', k === 'agv'); $$('#hw .part').forEach(p => { p.classList.toggle('off', p.dataset.k !== 'com' && p.dataset.k !== k); const alt = p.dataset[k]; if (alt) { const [t, d] = alt.split('|'); $('b', p).textContent = t; $('span', p).textContent = d; } }); });
+// 진입할 때마다 AMR 기준으로 시작
+new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting && e.intersectionRatio < .2) { const t = $('#hw .tg'); $$('.sg', t).forEach(b => b.classList.toggle('on', b.dataset.v === 'amr')); t.dispatchEvent(new CustomEvent('tg', { detail: 'amr' })); } }), { threshold: [0, .1] }).observe($('#hw'));
 
 // drawings lightbox
 const DW = $$('#drawings [data-dw]'); let di = 0; const lb = $('#lb');
@@ -312,3 +375,7 @@ document.addEventListener('fullscreenchange', () => { const p = $('#present'), o
 $('#home')?.addEventListener('click', () => $('#cover').scrollIntoView({ behavior: 'smooth' }));
 if (location.hash) history.replaceState(null, '', location.pathname);
 scrollTo(0, 0);
+
+/* ---------- production UI ---------- */
+$$('#production .pmod').forEach(b => b.addEventListener('click', () => { const v = VI.prod; $$('#production .pmod').forEach(x => x.classList.toggle('on', x === b)); if (!v) return; v.mod = +b.dataset.m; if (v.renderer) prodShow(v); }));
+$('#production .tg')?.addEventListener('tg', e => { const v = VI.prod; if (!v) return; v.w = e.detail; if (v.renderer) prodShow(v); });
